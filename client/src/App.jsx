@@ -1,0 +1,398 @@
+import { useState } from "react";
+import {
+  Link,
+  NavLink,
+  Outlet,
+  Route,
+  Routes,
+  useNavigate,
+} from "react-router-dom";
+import {
+  ArrowUpRight,
+  AudioLines,
+  Headphones,
+  LogOut,
+  Menu,
+  Mic2,
+  UsersRound,
+  X,
+} from "lucide-react";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import BrandLogo from "./components/BrandLogo.jsx";
+import { useAuth } from "./context/AuthContext.jsx";
+import AdminPage from "./pages/AdminPage.jsx";
+import DemoDetailsPage from "./pages/DemoDetailsPage.jsx";
+import ExploreDemosPage from "./pages/ExploreDemosPage.jsx";
+import CreateProjectPage from "./pages/CreateProjectPage.jsx";
+import InvitesPage from "./pages/InvitesPage.jsx";
+import LoginPage from "./pages/LoginPage.jsx";
+import MessagesPage from "./pages/MessagesPage.jsx";
+import MyDemosPage from "./pages/MyDemosPage.jsx";
+import MusicianProfilePage from "./pages/MusicianProfilePage.jsx";
+import MusicianSearchPage from "./pages/MusicianSearchPage.jsx";
+import ProfilePage from "./pages/ProfilePage.jsx";
+import ProjectDetailsPage from "./pages/ProjectDetailsPage.jsx";
+import ProjectsPage from "./pages/ProjectsPage.jsx";
+import RegisterPage from "./pages/RegisterPage.jsx";
+import UploadDemoPage from "./pages/UploadDemoPage.jsx";
+
+const workspaceLinks = [
+  { label: "Overview", to: "/", icon: Headphones, end: true },
+  { label: "Explore demos", to: "/demos", icon: AudioLines },
+  { label: "My demos", to: "/my-demos", icon: AudioLines },
+  { label: "Find musicians", to: "/musicians", icon: UsersRound },
+  { label: "Projects", to: "/projects", icon: Headphones },
+  { label: "My projects", to: "/my-projects", icon: UsersRound },
+  { label: "Invites", to: "/invites", icon: AudioLines },
+  { label: "Messages", to: "/messages", icon: Headphones },
+];
+
+function WorkspaceNav({ user, mobile = false, onNavigate }) {
+  return (
+    <nav
+      className={
+        mobile
+          ? "grid grid-cols-2 gap-2"
+          : "workspace-nav flex min-w-0 items-center gap-1 overflow-x-auto"
+      }
+      aria-label="Workspace navigation"
+    >
+      {workspaceLinks.map(({ label, to, icon: Icon, end }) => (
+        <NavLink
+          className={({ isActive }) =>
+            `workspace-nav-link inline-flex items-center gap-2 font-semibold transition ${
+              mobile ? "w-full px-3 py-3 text-sm" : "shrink-0 px-3 py-2 text-xs sm:px-3.5 sm:text-sm"
+            } ${
+              isActive
+                ? "bg-[#7aa5ff]/15 text-[#7aa5ff]"
+                : "text-white/60 hover:bg-white/5 hover:text-white"
+            }`
+          }
+          end={end}
+          key={to}
+          onClick={onNavigate}
+          to={to}
+        >
+          <Icon size={16} strokeWidth={1.8} />
+          <span>{label}</span>
+        </NavLink>
+      ))}
+      {user?.isAdmin && (
+        <NavLink
+          className={({ isActive }) =>
+            `workspace-nav-link inline-flex items-center gap-2 font-semibold transition ${
+              mobile ? "w-full px-3 py-3 text-sm" : "shrink-0 px-3 py-2 text-xs sm:px-3.5 sm:text-sm"
+            } ${
+              isActive
+                ? "bg-[#7aa5ff]/15 text-[#7aa5ff]"
+                : "text-white/60 hover:bg-white/5 hover:text-white"
+            }`
+          }
+          onClick={onNavigate}
+          to="/admin"
+        >
+          <UsersRound size={16} strokeWidth={1.8} />
+          <span>Admin</span>
+        </NavLink>
+      )}
+    </nav>
+  );
+}
+
+function WorkspaceShell({ children }) {
+  const { user, logout } = useAuth();
+  const [logoutError, setLogoutError] = useState("");
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const navigate = useNavigate();
+
+  async function handleLogout() {
+    setLogoutError("");
+    try {
+      await logout();
+      navigate("/", { replace: true });
+    } catch (error) {
+      setLogoutError(
+        error.response?.data?.message || "Unable to log out. Please try again.",
+      );
+    }
+  }
+
+  return (
+    <div className="workspace min-h-screen bg-[#080d2a]">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0d1435]/95 backdrop-blur">
+        <div className="mx-auto flex min-h-[64px] max-w-[1600px] items-center justify-between gap-3 px-4 sm:min-h-[76px] sm:gap-4 sm:px-7 lg:px-10">
+          <Link to="/" className="shrink-0" aria-label="La Vida Music overview">
+            <BrandLogo />
+          </Link>
+          <div className="hidden min-w-0 flex-1 justify-center lg:flex">
+            <WorkspaceNav user={user} />
+          </div>
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <Link
+              to={user ? "/upload" : "/register"}
+              className="hidden items-center gap-2 bg-[#ff6548] px-4 py-2.5 text-xs font-black text-[#080d2a] transition hover:bg-white sm:inline-flex"
+            >
+              <span>{user ? "Share a demo" : "Join now"}</span>
+              <ArrowUpRight size={15} />
+            </Link>
+            {user && (
+              <button
+                aria-label="Log out"
+                className="hidden size-10 place-items-center text-white/60 transition hover:bg-white/5 hover:text-[#ff6548] sm:grid"
+                onClick={handleLogout}
+                title="Log out"
+                type="button"
+              >
+                <LogOut size={18} />
+              </button>
+            )}
+            <Link
+              to={user ? "/profile" : "/login"}
+              className="grid size-10 place-items-center bg-[#ff6548] text-sm font-black text-[#080d2a]"
+              aria-label={user ? "Open your profile" : "Log in"}
+            >
+              {user?.name?.slice(0, 1).toUpperCase() || "→"}
+            </Link>
+            <button
+              aria-controls="workspace-mobile-navigation"
+              aria-expanded={mobileNavOpen}
+              aria-label={mobileNavOpen ? "Close navigation" : "Open navigation"}
+              className="grid size-10 place-items-center text-white/75 transition hover:bg-white/5 hover:text-white lg:hidden"
+              onClick={() => setMobileNavOpen((open) => !open)}
+              type="button"
+            >
+              {mobileNavOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
+        </div>
+        <div
+          className={`border-t border-white/[0.06] px-3 py-3 lg:hidden ${
+            mobileNavOpen ? "block" : "hidden"
+          }`}
+          id="workspace-mobile-navigation"
+        >
+          <WorkspaceNav
+            mobile
+            onNavigate={() => setMobileNavOpen(false)}
+            user={user}
+          />
+          {user && (
+            <button
+              className="mt-2 inline-flex w-full items-center gap-2 px-3 py-3 text-left text-sm font-semibold text-white/60 transition hover:bg-white/5 hover:text-[#ff6548] sm:hidden"
+              onClick={handleLogout}
+              type="button"
+            >
+              <LogOut size={16} strokeWidth={1.8} />
+              <span>Log out</span>
+            </button>
+          )}
+        </div>
+      </header>
+      <main className="workspace-page mx-auto max-w-[1600px] px-3 py-5 sm:px-6 sm:py-7 lg:px-10 lg:py-9">
+        {logoutError && <p className="mb-4 border border-red-400/20 bg-red-400/10 p-3 text-sm text-red-200" role="alert">{logoutError}</p>}
+        {children || <Outlet />}
+      </main>
+    </div>
+  );
+}
+
+function WorkspaceOverview() {
+  const { user } = useAuth();
+  const actions = [
+    { title: "Explore demos", detail: "Hear new ideas from independent musicians.", to: "/demos", icon: AudioLines, tone: "bg-[#edf3de]" },
+    { title: "Find a collaborator", detail: "Search for a sound, skill, or creative partner.", to: "/musicians", icon: UsersRound, tone: "bg-[#e9eef8]" },
+    { title: "Start a project", detail: "Bring your next recording or production to life.", to: "/projects/new", icon: Headphones, tone: "bg-[#f5eadc]" },
+  ];
+
+  return (
+    <section className="mx-auto max-w-7xl">
+      <div className="relative overflow-hidden rounded-[1.75rem] bg-[#202a20] px-6 py-8 text-white sm:px-9 sm:py-10">
+        <div className="workspace-orbit absolute -right-10 -top-20 size-72 rounded-full border-[48px] border-white/[0.04]" />
+        <div className="relative max-w-2xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#d9f99d]">Your creative workspace</p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Welcome back, {user?.name?.split(" ")[0] || "musician"}.</h2>
+          <p className="mt-3 max-w-xl text-sm leading-6 text-white/65">A good idea can start anywhere. Pick up a demo, meet a collaborator, or start building something new.</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link to="/upload" className="inline-flex items-center gap-2 rounded-xl bg-[#d9f99d] px-4 py-2.5 text-sm font-semibold text-[#20231c] transition hover:bg-[#c6ed75]">Upload a demo <ArrowUpRight size={16} /></Link>
+            <Link to="/projects" className="inline-flex items-center rounded-xl border border-white/20 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/10">Browse projects</Link>
+          </div>
+        </div>
+      </div>
+
+      <div className="mb-4 mt-9 flex items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#718c08]">Make a move</p>
+          <h2 className="mt-1 text-xl font-semibold tracking-tight text-[#20231c]">Your next step</h2>
+        </div>
+        <Link className="text-sm font-medium text-[#5b7600] hover:underline" to="/profile">Complete your profile</Link>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {actions.map(({ title, detail, to, icon: Icon, tone }) => (
+          <Link className="group rounded-2xl border border-[#e5e8df] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#c5d89a] hover:shadow-lg" key={to} to={to}>
+            <span className={`grid size-11 place-items-center rounded-xl ${tone} text-[#4e650d]`}><Icon size={20} /></span>
+            <h3 className="mt-5 flex items-center justify-between font-semibold text-[#20231c]">
+              {title}<ArrowUpRight className="text-[#8b9082] transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#5b7600]" size={17} />
+            </h3>
+            <p className="mt-2 text-sm leading-6 text-[#72766b]">{detail}</p>
+          </Link>
+        ))}
+        <Link className="group rounded-2xl border border-[#e5e8df] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#c5d89a] hover:shadow-lg" to="/messages">
+          <span className="grid size-11 place-items-center rounded-xl bg-[#f1e8f4] text-[#73507e]"><UsersRound size={20} /></span>
+          <h3 className="mt-5 flex items-center justify-between font-semibold text-[#20231c]">Messages<ArrowUpRight className="text-[#8b9082] transition group-hover:text-[#5b7600]" size={17} /></h3>
+          <p className="mt-2 text-sm leading-6 text-[#72766b]">Keep the creative conversation moving with your collaborators.</p>
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+function HomePage() {
+  const { user } = useAuth();
+
+  if (user) {
+    return <WorkspaceShell><WorkspaceOverview /></WorkspaceShell>;
+  }
+
+  return <LandingPage />;
+}
+
+function LandingPage() {
+  const { user } = useAuth();
+
+  return (
+    <main className="landing-page min-h-screen overflow-hidden bg-[#080d2a] text-white">
+      <header className="landing-header mx-auto flex max-w-[1380px] items-center justify-between px-5 py-6 sm:px-8 lg:px-12">
+        <Link to="/" className="landing-brand-link flex items-center gap-2.5" aria-label="La Vida Music home">
+          <BrandLogo />
+        </Link>
+        <nav className="flex items-center gap-2 text-sm sm:gap-8">
+          <Link className="hidden text-white/75 transition hover:text-[#ff6548] sm:inline-flex" to="/musicians">Musicians</Link>
+          <Link className="hidden text-white/75 transition hover:text-[#ff6548] sm:inline-flex" to="/projects">Projects</Link>
+          {user ? (
+            <>
+              {user.isAdmin && <Link className="hidden text-[#ff6548] sm:inline-flex" to="/admin">Admin</Link>}
+              <Link className="hidden text-white/75 transition hover:text-[#ff6548] sm:inline-flex" to="/messages">Messages</Link>
+              <Link className="rounded-none border border-white/35 px-5 py-3 font-bold transition hover:border-[#ff6548] hover:text-[#ff6548]" to="/profile">Your profile</Link>
+            </>
+          ) : (
+            <>
+              <Link className="landing-login-link text-white/75 transition hover:text-[#ff6548]" to="/login">Log in</Link>
+              <Link className="rounded-none bg-[#ff6548] px-5 py-3 font-black text-[#080d2a] transition hover:bg-white" to="/register">Join now</Link>
+            </>
+          )}
+        </nav>
+      </header>
+
+      <section className="landing-hero relative mx-auto grid max-w-[1380px] items-center gap-12 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[1.05fr_.95fr] lg:px-12 lg:py-24">
+        <div className="landing-hero-copy relative z-10">
+          <p className="landing-eyebrow">A creative space for independent musicians</p>
+          <h1>Make music<br />better, <span>together.</span></h1>
+          <p className="landing-hero-description">
+            Share a work in progress, meet the right collaborators, and turn a good idea into something real.
+          </p>
+          <div className="landing-hero-actions">
+            <Link to="/register" className="landing-primary-action">Create your free account <ArrowUpRight size={17} /></Link>
+            <Link to="/demos" className="landing-secondary-action"><Headphones size={17} /> Explore demos</Link>
+          </div>
+          <p className="landing-hero-note">For artists, producers, songwriters, and everyone in between.</p>
+        </div>
+
+        <div className="landing-studio-card" aria-label="A music collaboration workspace">
+          <div className="landing-studio-card-header">
+            <span className="landing-studio-mark"><AudioLines size={18} /></span>
+            <span>THE CREATIVE PROCESS</span>
+            <span className="landing-studio-live"><i /> OPEN</span>
+          </div>
+          <div className="landing-studio-copy">
+            <p>Every great track starts somewhere.</p>
+            <h2>Start with an idea.<br />Find your sound.</h2>
+          </div>
+          <div className="landing-studio-wave" aria-hidden="true">
+            {[22, 38, 28, 54, 35, 72, 46, 86, 51, 66, 34, 78, 42, 59, 30, 70, 48, 25, 55, 37, 65, 29, 47, 74, 40, 58, 32, 68, 43, 26, 52, 36].map((height, index) => (
+              <span key={index} style={{ height: `${height}%` }} />
+            ))}
+          </div>
+          <div className="landing-studio-steps">
+            <span><b>01</b> Share a demo</span>
+            <span><b>02</b> Meet your people</span>
+            <span><b>03</b> Make it together</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="landing-features mx-auto max-w-[1380px] px-5 pb-20 sm:px-8 lg:px-12 lg:pb-28">
+        <div className="landing-features-heading">
+          <div>
+            <p className="landing-eyebrow">Everything starts with a connection</p>
+            <h2>From first idea<br className="sm:hidden" /> to finished track.</h2>
+          </div>
+          <Link className="landing-features-link" to="/projects">Explore projects <ArrowUpRight size={16} /></Link>
+        </div>
+        <div className="landing-feature-grid">
+          {[
+            { title: "Share your sound", text: "Upload a demo and get thoughtful feedback on your next idea.", icon: AudioLines, link: "/demos", label: "Explore demos" },
+            { title: "Find collaborators", text: "Discover musicians who fit your style, skills, and goals.", icon: UsersRound, link: "/musicians", label: "Browse musicians" },
+            { title: "Build something together", text: "Bring your team into a project and make progress together.", icon: Headphones, link: "/projects", label: "View projects" },
+          ].map(({ title, text, icon: Icon, link, label }, index) => (
+            <article className="landing-feature-card" key={title}>
+              <span className="landing-feature-icon"><Icon size={20} strokeWidth={1.8} /></span>
+              <span className="landing-feature-number">0{index + 1}</span>
+              <h3>{title}</h3>
+              <p>{text}</p>
+              <Link to={link}>{label} <ArrowUpRight size={16} /></Link>
+            </article>
+          ))}
+        </div>
+      </section>
+    </main>
+  );
+}
+
+function PlaceholderPage() {
+  return (
+    <main className="grid min-h-screen place-items-center bg-ink px-6 text-center text-white">
+      <div>
+        <p className="text-sm uppercase tracking-[0.2em] text-lime">La Vida Music</p>
+        <h1 className="mt-4 text-3xl font-semibold">This page is coming together.</h1>
+        <Link to="/" className="mt-6 inline-block text-sm text-white/60 underline underline-offset-4 hover:text-white">Back home</Link>
+      </div>
+    </main>
+  );
+}
+
+export default function App() {
+  const { authError } = useAuth();
+
+  return (
+    <>
+      {authError && (
+        <div className="fixed inset-x-0 top-0 z-50 bg-red-950 px-4 py-2 text-center text-sm text-red-100" role="alert">
+          {authError}
+        </div>
+      )}
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route element={<WorkspaceShell />}>
+          <Route path="/demos" element={<ExploreDemosPage />} />
+          <Route path="/my-demos" element={<ProtectedRoute><MyDemosPage /></ProtectedRoute>} />
+          <Route path="/demos/:demoId" element={<DemoDetailsPage />} />
+          <Route path="/musicians" element={<MusicianSearchPage />} />
+          <Route path="/musicians/:userId" element={<MusicianProfilePage />} />
+          <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/projects/new" element={<ProtectedRoute><CreateProjectPage /></ProtectedRoute>} />
+          <Route path="/projects/:projectId" element={<ProjectDetailsPage />} />
+          <Route path="/my-projects" element={<ProtectedRoute><ProjectsPage mine /></ProtectedRoute>} />
+          <Route path="/invites" element={<ProtectedRoute><InvitesPage /></ProtectedRoute>} />
+          <Route path="/messages" element={<ProtectedRoute><MessagesPage /></ProtectedRoute>} />
+          <Route path="/upload" element={<ProtectedRoute><UploadDemoPage /></ProtectedRoute>} />
+          <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+          <Route path="/admin" element={<ProtectedRoute><AdminPage /></ProtectedRoute>} />
+        </Route>
+        <Route path="*" element={<PlaceholderPage />} />
+      </Routes>
+    </>
+  );
+}

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+server/uploads/*
+!server/uploads/.gitkeep
+server/assets/artists/*
+!server/assets/artists/.gitkeep
+npm-debug.log*
+yarn-debug.log*
