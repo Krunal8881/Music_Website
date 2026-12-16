@@ -21,6 +21,7 @@ import {
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import { AuthLink } from "./components/AuthForm.jsx";
 import BrandLogo from "./components/BrandLogo.jsx";
+import MusicPageDecor from "./components/MusicPageDecor.jsx";
 import { useAuth } from "./context/AuthContext.jsx";
 import AdminPage from "./pages/AdminPage.jsx";
 import DemoDetailsPage from "./pages/DemoDetailsPage.jsx";
@@ -318,7 +319,15 @@ function WorkspaceShell({ children }) {
           )}
         </div>
       </header>
-      <main ref={workspacePageRef} className="workspace-page mx-auto max-w-[1600px] px-3 py-5 sm:px-6 sm:py-7 lg:px-10 lg:py-9">
+      <main
+        ref={workspacePageRef}
+        className={`workspace-page mx-auto max-w-[1600px] px-3 py-5 sm:px-6 sm:py-7 lg:px-10 lg:py-9 ${
+          location.pathname === "/profile" || location.pathname.startsWith("/demos/")
+            ? "workspace-page-custom-motif"
+            : ""
+        }`}
+      >
+        <MusicPageDecor />
         {logoutError && <p className="mb-4 border border-red-400/20 bg-red-400/10 p-3 text-sm text-red-200" role="alert">{logoutError}</p>}
         {children || <Outlet />}
       </main>
@@ -336,8 +345,8 @@ function WorkspaceOverview() {
   ];
 
   return (
-    <section className="mx-auto max-w-7xl">
-      <div className="relative overflow-hidden rounded-[1.75rem] bg-[#202a20] px-6 py-8 text-white sm:px-9 sm:py-10">
+    <section className="workspace-overview mx-auto max-w-7xl">
+      <div className="workspace-overview-hero relative overflow-hidden rounded-[1.75rem] bg-[#202a20] px-6 py-8 text-white sm:px-9 sm:py-10">
         <div className="workspace-orbit absolute -right-10 -top-20 size-72 rounded-full border-[48px] border-white/[0.04]" />
         <div className="relative max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#d9f99d]">Your creative workspace</p>
@@ -361,16 +370,16 @@ function WorkspaceOverview() {
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {actions.map(({ title, detail, to, icon: Icon, tone }) => (
-          <Link className="group rounded-2xl border border-[#e5e8df] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#c5d89a] hover:shadow-lg" key={to} state={to === "/upload" ? { backgroundLocation: location } : undefined} to={to}>
-            <span className={`grid size-11 place-items-center rounded-xl ${tone} text-[#4e650d]`}><Icon size={20} /></span>
+          <Link className="workspace-action-card group rounded-2xl border border-[#e5e8df] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#c5d89a] hover:shadow-lg" key={to} state={to === "/upload" ? { backgroundLocation: location } : undefined} to={to}>
+            <span className={`workspace-action-icon grid size-11 place-items-center rounded-xl ${tone} text-[#4e650d]`}><Icon size={20} /></span>
             <h3 className="mt-5 flex items-center justify-between font-semibold text-[#20231c]">
               {title}<ArrowUpRight className="text-[#8b9082] transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#5b7600]" size={17} />
             </h3>
             <p className="mt-2 text-sm leading-6 text-[#72766b]">{detail}</p>
           </Link>
         ))}
-        <Link className="group rounded-2xl border border-[#e5e8df] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#c5d89a] hover:shadow-lg" to="/messages">
-          <span className="grid size-11 place-items-center rounded-xl bg-[#f1e8f4] text-[#73507e]"><UsersRound size={20} /></span>
+        <Link className="workspace-action-card group rounded-2xl border border-[#e5e8df] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#c5d89a] hover:shadow-lg" to="/messages">
+          <span className="workspace-action-icon grid size-11 place-items-center rounded-xl bg-[#f1e8f4] text-[#73507e]"><UsersRound size={20} /></span>
           <h3 className="mt-5 flex items-center justify-between font-semibold text-[#20231c]">Messages<ArrowUpRight className="text-[#8b9082] transition group-hover:text-[#5b7600]" size={17} /></h3>
           <p className="mt-2 text-sm leading-6 text-[#72766b]">Keep ideas moving in one-to-one conversations. Share context, talk through feedback, and agree on a clear next step with your collaborators.</p>
         </Link>
@@ -491,7 +500,7 @@ function LandingPage() {
           </div>
           <div className="landing-studio-copy">
             <p>Every great track starts somewhere.</p>
-            <h2>Start with an idea.<br />Find your sound.</h2>
+            <h2>Start with an idea.<br /><span>Find your sound.</span></h2>
           </div>
           <div className="landing-studio-wave" aria-hidden="true">
             {[22, 38, 28, 54, 35, 72, 46, 86, 51, 66, 34, 78, 42, 59, 30, 70, 48, 25, 55, 37, 65, 29, 47, 74, 40, 58, 32, 68, 43, 26, 52, 36].map((height, index) => (
@@ -652,7 +661,7 @@ function LandingPage() {
             <AuthLink to="/login">Log in</AuthLink>
           </nav>
         </div>
-        <div className="landing-footer-bottom" data-scroll-reveal>
+        <div className="landing-footer-bottom">
           <p>© {new Date().getFullYear()} Sound Stage</p>
           <p>For the songs still taking shape.</p>
         </div>

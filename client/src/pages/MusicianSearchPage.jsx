@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Check, ChevronDown, MapPin } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, MapPin, Search } from "lucide-react";
 import { USER_ROLES } from "../utils/roles.js";
 import usePaginatedList from "../hooks/usePaginatedList.js";
 import getMediaUrl from "../utils/mediaUrl.js";
@@ -225,10 +225,10 @@ export default function MusicianSearchPage() {
         </header>
         <section className="musician-search-heading py-10 sm:py-14">
           <p className="text-xs uppercase tracking-[0.2em] text-lime">Find your people</p>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Musicians, in tune.</h1>
+          <h1 className="musician-search-title mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Musicians, <span>in tune.</span></h1>
           <p className="mt-3 max-w-xl text-sm leading-6 text-white/50">Search independent musicians by name, role, genre, or where they make music.</p>
 
-          <form className="mt-8 grid gap-3 rounded-2xl border border-white/10 bg-panel p-4 sm:grid-cols-2 lg:grid-cols-5" onSubmit={submitSearch}>
+          <form className="musician-search-form mt-8 grid gap-3 rounded-2xl border border-white/10 bg-panel p-4 sm:grid-cols-2 lg:grid-cols-5" onSubmit={submitSearch}>
             <label className="sr-only" htmlFor="musician-name">Name</label>
             <input id="musician-name" className="rounded-xl border border-white/10 bg-ink px-4 py-3 text-sm text-white outline-none focus:border-lime/50" name="q" placeholder="Name" value={form.q} onChange={updateForm} maxLength={80} />
             <label className="sr-only" htmlFor="musician-role">Role</label>
@@ -240,11 +240,17 @@ export default function MusicianSearchPage() {
             <input id="musician-genre" className="rounded-xl border border-white/10 bg-ink px-4 py-3 text-sm text-white outline-none focus:border-lime/50" name="genre" placeholder="Genre" value={form.genre} onChange={updateForm} maxLength={32} />
             <label className="sr-only" htmlFor="musician-location">Location</label>
             <input id="musician-location" className="rounded-xl border border-white/10 bg-ink px-4 py-3 text-sm text-white outline-none focus:border-lime/50" name="location" placeholder="Location" value={form.location} onChange={updateForm} maxLength={120} />
-            <button className="rounded-xl bg-lime px-5 py-3 text-sm font-bold text-ink transition hover:bg-[#e5ff9a]" type="submit">Search</button>
+            <button className="musician-search-submit rounded-xl bg-lime px-5 py-3 text-sm font-bold text-ink transition hover:bg-[#e5ff9a]" type="submit"><Search aria-hidden="true" size={17} />Search</button>
           </form>
         </section>
 
         {error && <p className="mb-6 rounded-xl border border-red-400/20 bg-red-400/10 p-4 text-sm text-red-200" role="alert">{error}</p>}
+        {!error && !isLoading && musicians.length > 0 && (
+          <div className="musician-results-summary" aria-live="polite">
+            <span>Made for collaboration</span>
+            <span>{musicians.length} {musicians.length === 1 ? "musician" : "musicians"} shown</span>
+          </div>
+        )}
         {isLoading ? (
           <p className="py-16 text-center text-sm text-white/45">Finding musicians…</p>
         ) : musicians.length ? (

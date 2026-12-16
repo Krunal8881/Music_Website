@@ -86,7 +86,13 @@ export default function DemoDetailsPage() {
                 <div className="demo-art-disc"><Music2 size={54} strokeWidth={1.2} /></div>
                 <div className="demo-art-wave">
                   {waveformHeights.map((height, index) => (
-                    <span key={index} style={{ height: `${height}%` }} />
+                    <span
+                      key={index}
+                      style={{
+                        height: `${height}%`,
+                        "--demo-wave-delay": `${index * 28}ms`,
+                      }}
+                    />
                   ))}
                 </div>
                 <span className="demo-art-caption">SOUND STAGE · DEMOS</span>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { MailOpen } from "lucide-react";
 import { FormError } from "../components/AuthForm.jsx";
 import api from "../services/api.js";
 
@@ -45,8 +46,8 @@ export default function InvitesPage() {
   }
 
   return (
-    <main className="min-h-screen bg-ink px-5 py-8 text-white sm:px-8">
-      <div className="mx-auto max-w-4xl">
+    <main className="invites-page min-h-screen bg-ink px-5 py-8 text-white sm:px-8">
+      <div className="invites-page-shell mx-auto max-w-6xl">
         <header className="flex items-center justify-between border-b border-white/10 pb-6">
           <Link className="font-semibold text-lime" to="/">Sound Stage</Link>
           <nav className="flex gap-4 text-sm">
@@ -54,38 +55,48 @@ export default function InvitesPage() {
             <Link className="text-white/55 hover:text-white" to="/my-projects">My projects</Link>
           </nav>
         </header>
-        <section className="py-10">
-          <p className="text-xs uppercase tracking-[0.2em] text-lime">A note from the studio</p>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight">Project invites.</h1>
-          <div className="mt-6 flex gap-2">
-            <button className={`rounded-full px-4 py-2 text-sm ${scope === "received" ? "bg-lime font-semibold text-ink" : "border border-white/15 text-white/65"}`} onClick={() => setScope("received")}>Received</button>
-            <button className={`rounded-full px-4 py-2 text-sm ${scope === "sent" ? "bg-lime font-semibold text-ink" : "border border-white/15 text-white/65"}`} onClick={() => setScope("sent")}>Sent</button>
-          </div>
+        <section className="invites-page-heading py-10 sm:py-14">
+          <p className="invites-page-eyebrow">A note from the studio</p>
+          <h1 className="invites-page-title mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Project <span>invites.</span></h1>
+          <nav className="invite-scope-tabs mt-6" aria-label="Invitation type">
+            <button className={`invite-scope-tab${scope === "received" ? " is-active" : ""}`} onClick={() => setScope("received")} type="button">Received</button>
+            <button className={`invite-scope-tab${scope === "sent" ? " is-active" : ""}`} onClick={() => setScope("sent")} type="button">Sent</button>
+          </nav>
         </section>
         {error && <FormError>{error}</FormError>}
         {isLoading ? (
           <p className="py-16 text-center text-sm text-white/45">Loading invitations…</p>
         ) : invites.length ? (
-          <div className="space-y-3">
+          <div className="invite-list">
+            <div className="invite-list-summary">
+              <span>{scope === "received" ? "Received invitations" : "Sent invitations"}</span>
+              <span>{invites.length} {invites.length === 1 ? "invitation" : "invitations"} shown</span>
+            </div>
             {invites.map((invite) => (
-              <article className="rounded-2xl border border-white/10 bg-panel p-5 sm:flex sm:items-center sm:justify-between sm:gap-5" key={invite._id}>
-                <div>
-                  <p className="text-xs text-white/45">{scope === "received" ? `From ${invite.sender?.name || "a musician"}` : `To ${invite.recipient?.name || "a musician"}`}</p>
-                  <Link className="mt-1 inline-block text-lg font-semibold hover:text-lime" to={`/projects/${invite.project?._id}`}>{invite.project?.title || "Project"}</Link>
-                  <p className="mt-1 text-sm capitalize text-white/50">{invite.project?.type} · {invite.status}</p>
-                  {invite.message && <p className="mt-3 max-w-xl text-sm leading-6 text-white/65">“{invite.message}”</p>}
+              <article className="invite-card" key={invite._id}>
+                <div className="invite-card-content">
+                  <p className="invite-card-eyebrow">{scope === "received" ? `From ${invite.sender?.name || "a musician"}` : `To ${invite.recipient?.name || "a musician"}`}</p>
+                  <Link className="invite-card-project" to={`/projects/${invite.project?._id}`}>{invite.project?.title || "Project"}</Link>
+                  <p className="invite-card-meta">
+                    <span>{invite.project?.type}</span>
+                    <span className="invite-card-status" data-status={invite.status}>{invite.status}</span>
+                  </p>
+                  {invite.message && <blockquote className="invite-card-message">“{invite.message}”</blockquote>}
                 </div>
                 {scope === "received" && invite.status === "pending" && (
-                  <div className="mt-4 flex shrink-0 gap-2 sm:mt-0">
-                    <button className="rounded-full bg-lime px-4 py-2 text-xs font-bold text-ink disabled:opacity-50" disabled={respondingId === invite._id} onClick={() => respond(invite._id, "accepted")}>{respondingId === invite._id ? "Saving…" : "Accept"}</button>
-                    <button className="rounded-full border border-white/15 px-4 py-2 text-xs text-white/65 disabled:opacity-50" disabled={respondingId === invite._id} onClick={() => respond(invite._id, "rejected")}>Decline</button>
+                  <div className="invite-card-actions">
+                    <button className="invite-accept-button" disabled={respondingId === invite._id} onClick={() => respond(invite._id, "accepted")} type="button">{respondingId === invite._id ? "Saving…" : "Accept"}</button>
+                    <button className="invite-decline-button" disabled={respondingId === invite._id} onClick={() => respond(invite._id, "rejected")} type="button">Decline</button>
                   </div>
                 )}
               </article>
             ))}
           </div>
         ) : (
-          <p className="rounded-2xl border border-dashed border-white/15 px-6 py-16 text-center text-white/50">{scope === "received" ? "No invitations have landed in your inbox." : "You haven't sent any invitations yet."}</p>
+          <div className="invite-empty">
+            <span className="invite-empty-icon"><MailOpen aria-hidden="true" size={22} /></span>
+            <p>{scope === "received" ? "No invitations have landed in your inbox." : "You haven't sent any invitations yet."}</p>
+          </div>
         )}
       </div>
     </main>

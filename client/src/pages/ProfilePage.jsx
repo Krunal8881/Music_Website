@@ -113,6 +113,17 @@ export default function ProfilePage() {
               <div className="profile-orbit absolute right-[-4%] top-[-180%] h-[480px] w-[480px] rounded-full border-[70px] border-[#7aa5ff]/10" />
               <div className="profile-orbit absolute right-[18%] bottom-[-90%] h-80 w-80 rounded-full border-[55px] border-[#4b2be8]/10" />
             </div>
+            <div className="profile-editor-equalizer" aria-hidden="true">
+              {[12, 21, 33, 24, 40, 29, 17].map((height, index) => (
+                <span
+                  key={height}
+                  style={{
+                    "--profile-bar-height": `${height}px`,
+                    "--profile-bar-delay": `${index * 100}ms`,
+                  }}
+                />
+              ))}
+            </div>
             <div className="profile-editor-intro relative">
               <p className="profile-editor-kicker"><AudioLines aria-hidden="true" size={15} /> Musician profile</p>
               <h1 className="profile-editor-title mt-3 text-4xl leading-[0.98] tracking-[-0.045em] sm:text-6xl">Tell them what<br />you make.</h1>

@@ -56,31 +56,48 @@ export default function ExploreDemosPage() {
           </div>
         </header>
 
-        <section className="py-10 sm:py-14">
-          <p className="text-xs font-bold uppercase tracking-[0.22em] text-lime">The listening room</p>
+        <section className="explore-demos-heading py-10 sm:py-14">
+          <p className="explore-demos-eyebrow text-xs font-bold uppercase tracking-[0.22em] text-lime">The listening room</p>
           <div className="mt-3 flex flex-wrap items-end justify-between gap-6">
             <div>
-              <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Demos in progress.</h1>
-              <p className="mt-3 max-w-xl text-sm leading-6 text-white/50">Listen to what musicians are making, and find the sound you want to build on.</p>
+              <h1 className="explore-demos-title text-4xl font-semibold tracking-tight sm:text-5xl">Demos <span>in progress.</span></h1>
+              <p className="explore-demos-description mt-3 max-w-xl text-sm leading-6 text-white/50">Listen to what musicians are making, and find the sound you want to build on.</p>
             </div>
-            <form className="flex w-full max-w-sm gap-2" onSubmit={applyGenre}>
+            <form className="demo-filter-form flex w-full gap-2 md:max-w-sm" onSubmit={applyGenre}>
               <label className="sr-only" htmlFor="genre-filter">Filter by genre</label>
-              <input id="genre-filter" className="min-w-0 flex-1 rounded-full border border-white/10 bg-panel px-4 py-2.5 text-sm text-white outline-none focus:border-lime/50" placeholder="Filter by genre" value={genreInput} onChange={(event) => setGenreInput(event.target.value)} />
-              <button className="rounded-full border border-white/15 px-4 py-2.5 text-sm text-white/75 hover:border-white/35" type="submit">Filter</button>
-              {genre && <button className="text-sm text-white/45 hover:text-white" type="button" onClick={() => { setGenreInput(""); setGenre(""); setPage(1); }}>Clear</button>}
+              <div className="demo-filter-field">
+                <svg aria-hidden="true" className="demo-filter-search-icon" viewBox="0 0 24 24" fill="none">
+                  <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" strokeWidth="1.7" />
+                  <path d="m16 16 4.2 4.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                </svg>
+                <input id="genre-filter" className="demo-filter-input" placeholder="Filter by genre" value={genreInput} onChange={(event) => setGenreInput(event.target.value)} />
+              </div>
+              <button className="demo-filter-button" type="submit">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                  <path d="M4 5h16l-6.2 7.1v5.1l-3.6 1.8v-6.9L4 5Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+                </svg>
+                <span>Filter</span>
+              </button>
+              {genre && <button className="demo-filter-clear" type="button" onClick={() => { setGenreInput(""); setGenre(""); setPage(1); }}>Clear</button>}
             </form>
           </div>
         </section>
 
         {error && <p className="mb-6 rounded-xl border border-red-400/20 bg-red-400/10 p-4 text-sm text-red-200" role="alert">{error}</p>}
+        {!error && !isLoading && demos.length > 0 && (
+          <div className="explore-demos-summary" aria-live="polite">
+            <span>Open ideas from the community</span>
+            <span>{demos.length} {demos.length === 1 ? "demo" : "demos"} shown</span>
+          </div>
+        )}
         {isLoading ? (
           <p className="py-16 text-center text-sm text-white/45">Finding the latest demos…</p>
         ) : demos.length ? (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="explore-demos-grid grid gap-4 md:grid-cols-2">
             {demos.map((demo) => <DemoCard key={demo._id} demo={demo} onChanged={updateDemo} />)}
           </div>
         ) : (
-          <div className="rounded-2xl border border-dashed border-white/15 px-6 py-16 text-center">
+          <div className="explore-demos-empty rounded-2xl border border-dashed border-white/15 px-6 py-16 text-center">
             <p className="text-lg font-medium">No demos found{genre ? ` for “${genre}”` : ""}.</p>
             <p className="mt-2 text-sm text-white/45">Try another genre or be the first to share a track.</p>
           </div>

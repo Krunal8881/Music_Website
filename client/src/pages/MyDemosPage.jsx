@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { ArrowUpRight, AudioLines } from "lucide-react";
 import DemoCard from "../components/DemoCard.jsx";
 import usePaginatedList from "../hooks/usePaginatedList.js";
 
@@ -25,21 +26,21 @@ export default function MyDemosPage() {
   }
 
   return (
-    <section className="mx-auto max-w-5xl">
-      <header className="flex flex-wrap items-end justify-between gap-5 border-b border-white/10 pb-6">
+    <section className="my-demos-page mx-auto max-w-5xl">
+      <header className="my-demos-heading flex flex-wrap items-end justify-between gap-5 border-b border-white/10 pb-6">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-lime">Your listening room</p>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">My demos.</h1>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-white/55">
+          <p className="my-demos-eyebrow"><AudioLines aria-hidden="true" size={15} />Your listening room</p>
+          <h1 className="my-demos-title mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">My <span>demos.</span></h1>
+          <p className="my-demos-description mt-3 max-w-xl text-sm leading-6 text-white/55">
             Listen to and manage the songs you have shared with the community.
           </p>
         </div>
         <Link
-          className="rounded-full bg-lime px-4 py-2.5 text-sm font-semibold text-ink transition hover:bg-[#e5ff9a]"
+          className="my-demos-upload"
           to="/upload"
           state={{ backgroundLocation: location }}
         >
-          Upload a demo
+          Upload a demo <ArrowUpRight aria-hidden="true" size={16} />
         </Link>
       </header>
 
@@ -48,16 +49,22 @@ export default function MyDemosPage() {
           {error}
         </p>
       )}
+      {!error && !isLoading && demos.length > 0 && (
+        <div className="my-demos-summary" aria-live="polite">
+          <span>Your collection</span>
+          <span>{demos.length} {demos.length === 1 ? "demo" : "demos"} shown</span>
+        </div>
+      )}
       {isLoading ? (
         <p className="py-16 text-center text-sm text-white/45">Loading your demos…</p>
       ) : demos.length ? (
-        <div className="mt-7 grid gap-4 md:grid-cols-2">
+        <div className="my-demos-grid mt-7 grid gap-4 md:grid-cols-2">
           {demos.map((demo) => (
             <DemoCard key={demo._id} demo={demo} onChanged={updateDemo} />
           ))}
         </div>
       ) : (
-        <div className="mt-7 rounded-2xl border border-dashed border-white/15 px-6 py-16 text-center">
+        <div className="my-demos-empty mt-7 rounded-2xl border border-dashed border-white/15 px-6 py-16 text-center">
           <p className="text-lg font-medium">You haven’t uploaded a demo yet.</p>
           <p className="mt-2 text-sm text-white/45">Share a song to get feedback and find collaborators.</p>
           <Link className="mt-5 inline-flex rounded-full bg-lime px-5 py-2.5 text-sm font-semibold text-ink" state={{ backgroundLocation: location }} to="/upload">

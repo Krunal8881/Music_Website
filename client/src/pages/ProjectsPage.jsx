@@ -44,15 +44,17 @@ export default function ProjectsPage({ mine = false }) {
             <Link className="rounded-full bg-lime px-4 py-2 font-semibold text-ink" to="/projects/new">Start a project</Link>
           </nav>
         </header>
-        <section className="projects-filter-section py-10 sm:py-14">
-          <p className="text-xs font-bold uppercase tracking-[0.22em] text-lime">{mine ? "Your collaborations" : "Make something together"}</p>
-          <div className="mt-3 flex flex-wrap items-end justify-between gap-5">
+        <section className="projects-filter-section projects-listing-heading py-10 sm:py-14">
+          <p className="projects-listing-eyebrow text-xs font-bold uppercase tracking-[0.22em] text-lime">{mine ? "Your collaborations" : "Make something together"}</p>
+          <div className="projects-listing-layout mt-3 flex flex-wrap items-end justify-between gap-5">
             <div>
-              <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">{mine ? "My projects." : "Projects looking for a sound."}</h1>
-              <p className="mt-3 max-w-xl text-sm leading-6 text-white/50">{mine ? "Projects you started or joined." : "Find a recording or production project and bring your part to it."}</p>
+              <h1 className="projects-listing-title text-5xl font-semibold tracking-tight sm:text-6xl xl:text-7xl">
+                {mine ? <>My <span>projects.</span></> : <>Projects looking for <span>a sound.</span></>}
+              </h1>
+              <p className="projects-listing-description mt-3 max-w-xl text-sm leading-6 text-white/50">{mine ? "Projects you started or joined." : "Find a recording or production project and bring your part to it."}</p>
             </div>
             {!mine && (
-              <div className="flex flex-wrap gap-2">
+              <div className="projects-filter-controls flex flex-wrap gap-2">
                 <AccessibleSelect
                   ariaLabel="Project type"
                   className="projects-type-filter"
@@ -69,21 +71,27 @@ export default function ProjectsPage({ mine = false }) {
                   placeholder="All statuses"
                   value={status}
                 />
-                <input className="w-36 rounded-full border border-white/10 bg-panel px-4 py-2.5 text-sm text-white outline-none focus:border-lime/50" aria-label="Filter projects by genre" placeholder="Genre" value={genre} onChange={(event) => { setGenre(event.target.value); setPage(1); }} maxLength={32} />
+                <input className="projects-genre-filter w-36 rounded-full border border-white/10 bg-panel px-4 py-2.5 text-sm text-white outline-none focus:border-lime/50" aria-label="Filter projects by genre" placeholder="Genre" value={genre} onChange={(event) => { setGenre(event.target.value); setPage(1); }} maxLength={32} />
               </div>
             )}
           </div>
         </section>
 
         {error && <p className="mb-6 rounded-xl border border-red-400/20 bg-red-400/10 p-4 text-sm text-red-200" role="alert">{error}</p>}
+        {!error && !isLoading && projects.length > 0 && (
+          <div className="projects-listing-summary" aria-live="polite">
+            <span>{mine ? "Your project board" : "Find your next collaboration"}</span>
+            <span>{projects.length} {projects.length === 1 ? "project" : "projects"} shown</span>
+          </div>
+        )}
         {isLoading ? (
           <p className="py-16 text-center text-sm text-white/45">Loading projects…</p>
         ) : projects.length ? (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="projects-listing-grid grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {projects.map((project) => <ProjectCard key={project._id} project={project} />)}
           </div>
         ) : (
-          <div className="rounded-2xl border border-dashed border-white/15 px-6 py-16 text-center">
+          <div className="projects-listing-empty rounded-2xl border border-dashed border-white/15 px-6 py-16 text-center">
             <p className="text-lg font-medium">{mine ? "No projects yet." : "No projects match those filters."}</p>
             <p className="mt-2 text-sm text-white/45">{mine ? "Start a recording or production project to find collaborators." : "Try another filter or start a project of your own."}</p>
             {mine && <Link className="mt-5 inline-flex rounded-full bg-lime px-5 py-2.5 text-sm font-bold text-ink" to="/projects/new">Create a project</Link>}
