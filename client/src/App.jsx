@@ -5,6 +5,7 @@ import {
   Outlet,
   Route,
   Routes,
+  useLocation,
   useNavigate,
 } from "react-router-dom";
 import {
@@ -18,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import { AuthLink } from "./components/AuthForm.jsx";
 import BrandLogo from "./components/BrandLogo.jsx";
 import { useAuth } from "./context/AuthContext.jsx";
 import AdminPage from "./pages/AdminPage.jsx";
@@ -120,21 +122,31 @@ function WorkspaceShell({ children }) {
   return (
     <div className="workspace min-h-screen bg-[#080d2a]">
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0d1435]/95 backdrop-blur">
-        <div className="mx-auto flex min-h-[64px] max-w-[1600px] items-center justify-between gap-3 px-4 sm:min-h-[76px] sm:gap-4 sm:px-7 lg:px-10">
-          <Link to="/" className="shrink-0" aria-label="La Vida Music overview">
+        <div className="mx-auto flex min-h-[64px] max-w-[1800px] items-center justify-between gap-3 px-4 sm:min-h-[76px] sm:gap-4 sm:px-7 lg:px-10">
+          <Link to="/" className="shrink-0" aria-label="Sound Stage overview">
             <BrandLogo />
           </Link>
-          <div className="hidden min-w-0 flex-1 justify-center lg:flex">
+          <div className="hidden min-w-0 flex-1 justify-center 2xl:flex">
             <WorkspaceNav user={user} />
           </div>
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            <Link
-              to={user ? "/upload" : "/register"}
-              className="hidden items-center gap-2 bg-[#ff6548] px-4 py-2.5 text-xs font-black text-[#080d2a] transition hover:bg-white sm:inline-flex"
-            >
-              <span>{user ? "Share a demo" : "Join now"}</span>
-              <ArrowUpRight size={15} />
-            </Link>
+            {user ? (
+              <Link
+                to="/upload"
+                className="hidden items-center gap-2 bg-[#ff6548] px-4 py-2.5 text-xs font-black text-[#080d2a] transition hover:bg-white sm:inline-flex"
+              >
+                <span>Share a demo</span>
+                <ArrowUpRight size={15} />
+              </Link>
+            ) : (
+              <AuthLink
+                to="/register"
+                className="hidden items-center gap-2 bg-[#ff6548] px-4 py-2.5 text-xs font-black text-[#080d2a] transition hover:bg-white sm:inline-flex"
+              >
+                <span>Join now</span>
+                <ArrowUpRight size={15} />
+              </AuthLink>
+            )}
             {user && (
               <button
                 aria-label="Log out"
@@ -146,18 +158,28 @@ function WorkspaceShell({ children }) {
                 <LogOut size={18} />
               </button>
             )}
-            <Link
-              to={user ? "/profile" : "/login"}
-              className="grid size-10 place-items-center bg-[#ff6548] text-sm font-black text-[#080d2a]"
-              aria-label={user ? "Open your profile" : "Log in"}
-            >
-              {user?.name?.slice(0, 1).toUpperCase() || "→"}
-            </Link>
+            {user ? (
+              <Link
+                to="/profile"
+                className="grid size-10 place-items-center bg-[#ff6548] text-sm font-black text-[#080d2a]"
+                aria-label="Open your profile"
+              >
+                {user.name?.slice(0, 1).toUpperCase() || "→"}
+              </Link>
+            ) : (
+              <AuthLink
+                to="/login"
+                className="grid size-10 place-items-center bg-[#ff6548] text-sm font-black text-[#080d2a]"
+                aria-label="Log in"
+              >
+                →
+              </AuthLink>
+            )}
             <button
               aria-controls="workspace-mobile-navigation"
               aria-expanded={mobileNavOpen}
               aria-label={mobileNavOpen ? "Close navigation" : "Open navigation"}
-              className="grid size-10 place-items-center text-white/75 transition hover:bg-white/5 hover:text-white lg:hidden"
+              className="grid size-10 place-items-center text-white/75 transition hover:bg-white/5 hover:text-white 2xl:hidden"
               onClick={() => setMobileNavOpen((open) => !open)}
               type="button"
             >
@@ -166,7 +188,7 @@ function WorkspaceShell({ children }) {
           </div>
         </div>
         <div
-          className={`border-t border-white/[0.06] px-3 py-3 lg:hidden ${
+          className={`border-t border-white/[0.06] px-3 py-3 2xl:hidden ${
             mobileNavOpen ? "block" : "hidden"
           }`}
           id="workspace-mobile-navigation"
@@ -199,9 +221,9 @@ function WorkspaceShell({ children }) {
 function WorkspaceOverview() {
   const { user } = useAuth();
   const actions = [
-    { title: "Explore demos", detail: "Hear new ideas from independent musicians.", to: "/demos", icon: AudioLines, tone: "bg-[#edf3de]" },
-    { title: "Find a collaborator", detail: "Search for a sound, skill, or creative partner.", to: "/musicians", icon: UsersRound, tone: "bg-[#e9eef8]" },
-    { title: "Start a project", detail: "Bring your next recording or production to life.", to: "/projects/new", icon: Headphones, tone: "bg-[#f5eadc]" },
+    { title: "Explore demos", detail: "Listen to works in progress, discover new sounds, and find ideas worth building on.", to: "/demos", icon: AudioLines, tone: "bg-[#edf3de]" },
+    { title: "Find a collaborator", detail: "Browse by role, genre, location, and skills to find someone who fits your sound.", to: "/musicians", icon: UsersRound, tone: "bg-[#e9eef8]" },
+    { title: "Start a project", detail: "Share a clear brief, list the roles you need, and invite musicians to join in.", to: "/projects/new", icon: Headphones, tone: "bg-[#f5eadc]" },
   ];
 
   return (
@@ -211,7 +233,7 @@ function WorkspaceOverview() {
         <div className="relative max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#d9f99d]">Your creative workspace</p>
           <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Welcome back, {user?.name?.split(" ")[0] || "musician"}.</h2>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-white/65">A good idea can start anywhere. Pick up a demo, meet a collaborator, or start building something new.</p>
+          <p className="mt-3 max-w-xl text-sm leading-6 text-white/65">Upload an early demo for feedback, browse projects looking for your skills, or message a musician about an idea. Your workspace keeps those creative next steps together.</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link to="/upload" className="inline-flex items-center gap-2 rounded-xl bg-[#d9f99d] px-4 py-2.5 text-sm font-semibold text-[#20231c] transition hover:bg-[#c6ed75]">Upload a demo <ArrowUpRight size={16} /></Link>
             <Link to="/projects" className="inline-flex items-center rounded-xl border border-white/20 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/10">Browse projects</Link>
@@ -227,7 +249,7 @@ function WorkspaceOverview() {
         <Link className="text-sm font-medium text-[#5b7600] hover:underline" to="/profile">Complete your profile</Link>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {actions.map(({ title, detail, to, icon: Icon, tone }) => (
           <Link className="group rounded-2xl border border-[#e5e8df] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#c5d89a] hover:shadow-lg" key={to} to={to}>
             <span className={`grid size-11 place-items-center rounded-xl ${tone} text-[#4e650d]`}><Icon size={20} /></span>
@@ -240,9 +262,52 @@ function WorkspaceOverview() {
         <Link className="group rounded-2xl border border-[#e5e8df] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#c5d89a] hover:shadow-lg" to="/messages">
           <span className="grid size-11 place-items-center rounded-xl bg-[#f1e8f4] text-[#73507e]"><UsersRound size={20} /></span>
           <h3 className="mt-5 flex items-center justify-between font-semibold text-[#20231c]">Messages<ArrowUpRight className="text-[#8b9082] transition group-hover:text-[#5b7600]" size={17} /></h3>
-          <p className="mt-2 text-sm leading-6 text-[#72766b]">Keep the creative conversation moving with your collaborators.</p>
+          <p className="mt-2 text-sm leading-6 text-[#72766b]">Talk through ideas, share updates, and keep the next steps moving with collaborators.</p>
         </Link>
       </div>
+
+      <section className="workspace-guide" aria-labelledby="workspace-guide-title">
+        <div className="workspace-guide-heading">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#718c08]">A good first session</p>
+            <h2 id="workspace-guide-title">Get your idea moving.</h2>
+          </div>
+          <p>You don’t need a finished track to get started. A little context helps the right people understand what you’re making and how they can contribute.</p>
+        </div>
+        <div className="workspace-guide-grid">
+          {[
+            {
+              title: "Show what you bring",
+              text: "Add your roles, genres, skills, and location so potential collaborators can quickly understand your sound.",
+              icon: Mic2,
+              to: "/profile",
+              label: "Complete your profile",
+            },
+            {
+              title: "Share a starting point",
+              text: "Upload a demo and explain what kind of feedback, sound, or collaborator would help you move forward.",
+              icon: AudioLines,
+              to: "/upload",
+              label: "Share a demo",
+            },
+            {
+              title: "Reach out intentionally",
+              text: "Explore musicians and open projects, then start a private conversation or send a project invitation.",
+              icon: UsersRound,
+              to: "/musicians",
+              label: "Find musicians",
+            },
+          ].map(({ title, text, icon: Icon, to, label }, index) => (
+            <Link className="workspace-guide-card" key={title} to={to}>
+              <span className="workspace-guide-step">0{index + 1}</span>
+              <span className="workspace-guide-icon"><Icon size={19} /></span>
+              <h3>{title}</h3>
+              <p>{text}</p>
+              <span className="workspace-guide-link">{label}<ArrowUpRight size={15} /></span>
+            </Link>
+          ))}
+        </div>
+      </section>
     </section>
   );
 }
@@ -263,7 +328,7 @@ function LandingPage() {
   return (
     <main className="landing-page min-h-screen overflow-hidden bg-[#080d2a] text-white">
       <header className="landing-header mx-auto flex max-w-[1380px] items-center justify-between px-5 py-6 sm:px-8 lg:px-12">
-        <Link to="/" className="landing-brand-link flex items-center gap-2.5" aria-label="La Vida Music home">
+        <Link to="/" className="landing-brand-link flex items-center gap-2.5" aria-label="Sound Stage home">
           <BrandLogo />
         </Link>
         <nav className="flex items-center gap-2 text-sm sm:gap-8">
@@ -277,8 +342,8 @@ function LandingPage() {
             </>
           ) : (
             <>
-              <Link className="landing-login-link text-white/75 transition hover:text-[#ff6548]" to="/login">Log in</Link>
-              <Link className="rounded-none bg-[#ff6548] px-5 py-3 font-black text-[#080d2a] transition hover:bg-white" to="/register">Join now</Link>
+              <AuthLink className="landing-login-link text-white/75 transition hover:text-[#ff6548]" to="/login">Log in</AuthLink>
+              <AuthLink className="rounded-none bg-[#ff6548] px-5 py-3 font-black text-[#080d2a] transition hover:bg-white" to="/register">Join now</AuthLink>
             </>
           )}
         </nav>
@@ -292,7 +357,7 @@ function LandingPage() {
             Share a work in progress, meet the right collaborators, and turn a good idea into something real.
           </p>
           <div className="landing-hero-actions">
-            <Link to="/register" className="landing-primary-action">Create your free account <ArrowUpRight size={17} /></Link>
+            <AuthLink to="/register" className="landing-primary-action">Create your free account <ArrowUpRight size={17} /></AuthLink>
             <Link to="/demos" className="landing-secondary-action"><Headphones size={17} /> Explore demos</Link>
           </div>
           <p className="landing-hero-note">For artists, producers, songwriters, and everyone in between.</p>
@@ -310,7 +375,7 @@ function LandingPage() {
           </div>
           <div className="landing-studio-wave" aria-hidden="true">
             {[22, 38, 28, 54, 35, 72, 46, 86, 51, 66, 34, 78, 42, 59, 30, 70, 48, 25, 55, 37, 65, 29, 47, 74, 40, 58, 32, 68, 43, 26, 52, 36].map((height, index) => (
-              <span key={index} style={{ height: `${height}%` }} />
+              <span key={index} style={{ height: `${height}%`, "--bar-delay": `${index * -35}ms` }} />
             ))}
           </div>
           <div className="landing-studio-steps">
@@ -345,6 +410,126 @@ function LandingPage() {
           ))}
         </div>
       </section>
+
+      <section className="landing-process mx-auto max-w-[1380px] px-5 pb-20 sm:px-8 lg:px-12 lg:pb-28">
+        <div className="landing-process-heading">
+          <div>
+            <p className="landing-eyebrow">Good things grow together</p>
+            <h2>A simple path from idea to collaboration.</h2>
+          </div>
+          <p>Bring what you have, find people who understand the direction, and keep the next steps moving.</p>
+        </div>
+        <div className="landing-process-grid">
+          {[
+            {
+              title: "Start with what you have",
+              text: "Share a rough demo or outline a project. It doesn't need to be finished to start a conversation.",
+              icon: AudioLines,
+              to: "/register",
+              label: "Share your first idea",
+            },
+            {
+              title: "Find your people",
+              text: "Explore musicians by role, genre, location, and the skills your idea needs.",
+              icon: UsersRound,
+              to: "/musicians",
+              label: "Browse musicians",
+            },
+            {
+              title: "Keep the work moving",
+              text: "Invite collaborators, exchange messages, and keep project details easy to find.",
+              icon: Headphones,
+              to: "/projects",
+              label: "Explore projects",
+            },
+          ].map(({ title, text, icon: Icon, to, label }, index) => {
+            const StepLink = to === "/register" ? AuthLink : Link;
+            return (
+              <StepLink className="landing-process-card" key={title} to={to}>
+                <span className="landing-process-step">0{index + 1}</span>
+                <Icon size={21} strokeWidth={1.8} />
+                <h3>{title}</h3>
+                <p>{text}</p>
+                <span className="landing-process-link">{label}<ArrowUpRight size={16} /></span>
+              </StepLink>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="landing-faq mx-auto max-w-[1380px] px-5 pb-20 sm:px-8 lg:px-12 lg:pb-24" aria-labelledby="landing-faq-title">
+        <div className="landing-faq-heading">
+          <p className="landing-eyebrow">A few things to know</p>
+          <h2 id="landing-faq-title">A clearer start for your next collaboration.</h2>
+          <p>Whether you have a finished track or a first idea, here’s how Sound Stage can help you take the next step.</p>
+        </div>
+        <div className="landing-faq-list">
+          <details className="landing-faq-item">
+            <summary>
+              <span>Does my demo need to be finished?</span>
+              <span className="landing-faq-toggle" aria-hidden="true">+</span>
+            </summary>
+            <p className="landing-faq-answer">Not at all. Share an early draft or work in progress, then add a note about the feedback, sound, or collaborators you’re looking for.</p>
+          </details>
+          <details className="landing-faq-item">
+            <summary>
+              <span>Can I explore before I create an account?</span>
+              <span className="landing-faq-toggle" aria-hidden="true">+</span>
+            </summary>
+            <p className="landing-faq-answer">Yes. Browse public demos, musician profiles, and projects first. Create an account when you’re ready to upload, start a project, or message someone.</p>
+          </details>
+          <details className="landing-faq-item">
+            <summary>
+              <span>How do I find and invite a collaborator?</span>
+              <span className="landing-faq-toggle" aria-hidden="true">+</span>
+            </summary>
+            <p className="landing-faq-answer">Search musicians by role, genre, location, or skills. From a project, you can invite someone with a personal note about the part they could play.</p>
+          </details>
+          <details className="landing-faq-item">
+            <summary>
+              <span>What should I include in a project brief?</span>
+              <span className="landing-faq-toggle" aria-hidden="true">+</span>
+            </summary>
+            <p className="landing-faq-answer">Describe the idea, the style you’re aiming for, and the roles you need. A clear brief helps musicians decide whether the project fits their sound and availability.</p>
+          </details>
+        </div>
+      </section>
+
+      <section className="landing-cta-wrap mx-auto max-w-[1380px] px-5 pb-16 sm:px-8 lg:px-12 lg:pb-24">
+        <div className="landing-cta">
+          <p className="landing-eyebrow">Your next idea can start here</p>
+          <h2>Make room for the right collaboration.</h2>
+          <p>Build a profile, share a demo, or simply listen around. Start wherever you are and take the next step when it feels right.</p>
+          <div className="landing-hero-actions">
+            <AuthLink to="/register" className="landing-primary-action">Create your free account <ArrowUpRight size={17} /></AuthLink>
+            <Link to="/demos" className="landing-secondary-action"><Headphones size={17} /> Listen to demos</Link>
+          </div>
+        </div>
+      </section>
+
+      <footer className="landing-footer">
+        <div className="landing-footer-main">
+          <div className="landing-footer-brand">
+            <Link to="/" aria-label="Sound Stage home"><BrandLogo /></Link>
+            <p>A creative home for independent musicians to share early ideas, find collaborators, and keep projects moving.</p>
+          </div>
+          <nav className="landing-footer-group" aria-label="Explore Sound Stage">
+            <h2>Explore</h2>
+            <Link to="/demos">Listen to demos</Link>
+            <Link to="/musicians">Find musicians</Link>
+            <Link to="/projects">Explore projects</Link>
+          </nav>
+          <nav className="landing-footer-group" aria-label="Get started">
+            <h2>Get started</h2>
+            <AuthLink to="/register">Create an account</AuthLink>
+            <AuthLink to="/login">Log in</AuthLink>
+          </nav>
+        </div>
+        <div className="landing-footer-bottom">
+          <p>© {new Date().getFullYear()} Sound Stage</p>
+          <p>For the songs still taking shape.</p>
+        </div>
+      </footer>
     </main>
   );
 }
@@ -353,7 +538,7 @@ function PlaceholderPage() {
   return (
     <main className="grid min-h-screen place-items-center bg-ink px-6 text-center text-white">
       <div>
-        <p className="text-sm uppercase tracking-[0.2em] text-lime">La Vida Music</p>
+        <p className="text-sm uppercase tracking-[0.2em] text-lime">Sound Stage</p>
         <h1 className="mt-4 text-3xl font-semibold">This page is coming together.</h1>
         <Link to="/" className="mt-6 inline-block text-sm text-white/60 underline underline-offset-4 hover:text-white">Back home</Link>
       </div>
@@ -363,6 +548,13 @@ function PlaceholderPage() {
 
 export default function App() {
   const { authError } = useAuth();
+  const location = useLocation();
+  const isAuthRoute = location.pathname === "/login" || location.pathname === "/register";
+  const backgroundLocation = location.state?.backgroundLocation || (
+    isAuthRoute
+      ? { ...location, pathname: "/", search: "", hash: "", state: null }
+      : null
+  );
 
   return (
     <>
@@ -371,7 +563,7 @@ export default function App() {
           {authError}
         </div>
       )}
-      <Routes>
+      <Routes location={backgroundLocation || location}>
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
@@ -393,6 +585,12 @@ export default function App() {
         </Route>
         <Route path="*" element={<PlaceholderPage />} />
       </Routes>
+      {isAuthRoute && (
+        <Routes location={location}>
+          <Route path="/login" element={<LoginPage modal />} />
+          <Route path="/register" element={<RegisterPage modal />} />
+        </Routes>
+      )}
     </>
   );
 }

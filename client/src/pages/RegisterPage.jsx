@@ -1,12 +1,13 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { USER_ROLES } from "../utils/roles.js";
 import { useAuth } from "../context/AuthContext.jsx";
-import { AuthFormShell, FormError, FormField } from "../components/AuthForm.jsx";
+import { AuthFormShell, AuthLink, FormError, FormField } from "../components/AuthForm.jsx";
 
-export default function RegisterPage() {
+export default function RegisterPage({ modal = false }) {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -23,7 +24,7 @@ export default function RegisterPage() {
         password: formData.get("password"),
         role: formData.get("role"),
       });
-      navigate("/profile", { replace: true });
+      navigate(location.state?.from?.pathname || "/profile", { replace: true });
     } catch (requestError) {
       setError(
         requestError.response?.data?.message || "Unable to create your account. Please try again.",
@@ -34,12 +35,12 @@ export default function RegisterPage() {
   }
 
   return (
-    <AuthFormShell variant="register" title="Make room for good music." subtitle="Create your account and meet your next collaborator.">
+    <AuthFormShell modal={modal} variant="register" title="Make room for good music." subtitle="Create your account and meet your next collaborator.">
       <form className="auth-form-stack mt-8 space-y-5" onSubmit={handleSubmit}>
         <FormField label="Name" name="name" autoComplete="name" minLength={2} maxLength={80} />
         <FormField label="Email" name="email" type="email" autoComplete="email" />
         <FormField label="Password" name="password" type="password" autoComplete="new-password" minLength={8} maxLength={72} />
-        <label className="block space-y-2 text-sm font-medium text-white/75">
+        <label className="auth-form-field">
           Your role
           <select className="auth-field-input w-full rounded-xl border border-white/10 bg-ink px-4 py-3 text-white outline-none focus:border-lime/60" name="role" defaultValue="other">
             {USER_ROLES.map((role) => (
@@ -53,7 +54,7 @@ export default function RegisterPage() {
         </button>
       </form>
       <p className="mt-6 text-center text-sm text-white/50">
-        Already have an account? <Link className="font-semibold text-lime hover:underline" to="/login">Log in</Link>
+        Already have an account? <AuthLink className="font-semibold text-lime hover:underline" to="/login">Log in</AuthLink>
       </p>
     </AuthFormShell>
   );

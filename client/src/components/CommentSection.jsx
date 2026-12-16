@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { AuthLink } from "./AuthForm.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import api from "../services/api.js";
 
@@ -81,7 +81,7 @@ export default function CommentSection({ demoId }) {
           </button>
         </form>
       ) : !isAuthLoading ? (
-        <p className="mt-4 text-sm text-white/50"><Link className="text-lime hover:underline" to="/login">Log in</Link> to join the conversation.</p>
+        <p className="mt-4 text-sm text-white/50"><AuthLink className="text-lime hover:underline" to="/login">Log in</AuthLink> to join the conversation.</p>
       ) : null}
       {error && <p className="mt-4 rounded-lg border border-red-400/20 bg-red-400/10 px-3 py-2 text-sm text-red-200" role="alert">{error}</p>}
 
@@ -92,7 +92,7 @@ export default function CommentSection({ demoId }) {
             <article className="rounded-xl border border-white/10 bg-panel p-4" key={comment._id}>
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-sm font-medium">{comment.author?.name || "La Vida Music musician"}</p>
+                  <p className="text-sm font-medium">{comment.author?.name || "Sound Stage musician"}</p>
                   <time className="mt-1 block text-xs text-white/40" dateTime={comment.createdAt}>{new Date(comment.createdAt).toLocaleDateString()}</time>
                 </div>
                 {user && authorId === user.id && (

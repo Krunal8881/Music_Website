@@ -70,7 +70,7 @@ export default function DemoDetailsPage() {
                     )}
                   </span>
                   <span className="demo-artist-info">
-                    <span className="demo-artist-name">{demo.owner?.name || "La Vida Music musician"}</span>
+                    <span className="demo-artist-name">{demo.owner?.name || "Sound Stage musician"}</span>
                     <span className="demo-artist-meta">
                       {[demo.owner?.role, demo.owner?.location].filter(Boolean).join(" · ") || "Independent artist"}
                     </span>
@@ -89,7 +89,7 @@ export default function DemoDetailsPage() {
                     <span key={index} style={{ height: `${height}%` }} />
                   ))}
                 </div>
-                <span className="demo-art-caption">LA VIDA · ORIGINALS</span>
+                <span className="demo-art-caption">SOUND STAGE · DEMOS</span>
               </div>
             </section>
             <section className="demo-player-panel">

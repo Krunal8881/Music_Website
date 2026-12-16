@@ -259,10 +259,10 @@ export default function MessagesPage() {
     : null;
 
   return (
-    <main className="min-h-screen bg-ink px-4 py-6 text-white sm:px-7">
+    <main className="messages-page min-h-screen bg-ink px-4 py-6 text-white sm:px-7">
       <div className="mx-auto max-w-7xl">
         <header className="flex items-center justify-between border-b border-white/10 pb-5">
-          <Link className="font-semibold text-lime" to="/">La Vida Music</Link>
+          <Link className="font-semibold text-lime" to="/">Sound Stage</Link>
           <nav className="flex gap-4 text-sm">
             <Link className="text-white/55 hover:text-white" to="/projects">Projects</Link>
             <Link className="text-white/55 hover:text-white" to="/profile">Profile</Link>
@@ -282,7 +282,7 @@ export default function MessagesPage() {
         {notice && <p className="mb-4 text-sm text-lime" role="status">{notice}</p>}
 
         <div className="grid min-h-[65vh] overflow-hidden rounded-2xl border border-white/10 bg-panel lg:grid-cols-[320px_1fr]">
-          <aside className="border-b border-white/10 p-4 lg:border-b-0 lg:border-r">
+          <aside className="messages-sidebar border-b border-white/10 p-4 lg:border-b-0 lg:border-r">
             <form className="flex gap-2" onSubmit={searchMusicians}>
               <label className="sr-only" htmlFor="message-search">Find a musician</label>
               <input id="message-search" className="min-w-0 flex-1 rounded-full border border-white/10 bg-ink px-3 py-2 text-sm text-white outline-none focus:border-lime/50" value={searchText} onChange={(event) => setSearchText(event.target.value)} placeholder="Start a conversation" maxLength={80} />

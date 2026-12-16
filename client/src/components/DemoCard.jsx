@@ -81,7 +81,7 @@ export default function DemoCard({ demo, onChanged }) {
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-xs text-white/45">
-                {demo.owner?.name || "La Vida Music musician"}
+                {demo.owner?.name || "Sound Stage musician"}
                 {demo.owner?.location ? ` · ${demo.owner.location}` : ""}
               </p>
               <Link to={`/demos/${demo._id}`} className="mt-1 inline-block text-xl font-semibold tracking-tight hover:text-lime">

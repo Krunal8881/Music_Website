@@ -132,7 +132,7 @@ export default function MusicianProfilePage() {
     <main className="musician-profile-page min-h-screen bg-ink px-5 py-8 text-white sm:px-8">
       <div className="musician-profile-shell mx-auto max-w-4xl">
         <header className="musician-profile-nav flex items-center justify-between border-b border-white/10 pb-6">
-          <Link className="font-semibold text-lime" to="/">La Vida Music</Link>
+          <Link className="font-semibold text-lime" to="/">Sound Stage</Link>
           <Link className="text-sm text-white/55 hover:text-white" to="/musicians">All musicians</Link>
         </header>
         <Link className="musician-profile-back" to="/musicians">

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { AuthLink } from "../components/AuthForm.jsx";
 import DemoCard from "../components/DemoCard.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import usePaginatedList from "../hooks/usePaginatedList.js";
@@ -41,7 +42,7 @@ export default function ExploreDemosPage() {
     <main className="min-h-screen bg-ink px-5 py-8 text-white sm:px-8">
       <div className="mx-auto max-w-5xl">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
-          <Link className="font-semibold tracking-tight text-lime" to="/">La Vida Music</Link>
+          <Link className="font-semibold tracking-tight text-lime" to="/">Sound Stage</Link>
           <div className="flex items-center gap-4 text-sm">
             {user ? (
               <>
@@ -49,7 +50,7 @@ export default function ExploreDemosPage() {
                 <Link className="rounded-full bg-lime px-4 py-2 font-semibold text-ink" to="/upload">Upload a demo</Link>
               </>
             ) : (
-              <Link className="rounded-full bg-lime px-4 py-2 font-semibold text-ink" to="/login">Log in to upload</Link>
+              <AuthLink className="rounded-full bg-lime px-4 py-2 font-semibold text-ink" to="/login">Log in to upload</AuthLink>
             )}
           </div>
         </header>

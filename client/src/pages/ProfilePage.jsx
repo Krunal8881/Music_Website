@@ -110,14 +110,14 @@ export default function ProfilePage() {
           <div className="relative px-6 py-10 sm:px-10 lg:flex lg:min-h-52 lg:items-end lg:justify-between lg:px-12">
             <div className="absolute inset-0 overflow-hidden">
               <div className="profile-orbit absolute right-[-4%] top-[-180%] h-[480px] w-[480px] rounded-full border-[70px] border-[#7aa5ff]/10" />
-              <div className="profile-orbit absolute right-[18%] bottom-[-90%] h-80 w-80 rounded-full border-[55px] border-[#ff6548]/10" />
+              <div className="profile-orbit absolute right-[18%] bottom-[-90%] h-80 w-80 rounded-full border-[55px] border-[#4b2be8]/10" />
             </div>
             <div className="relative">
-              <p className="text-xs font-black uppercase tracking-[0.22em] text-[#ff6548]">Musician profile</p>
-              <h1 className="mt-3 text-4xl font-black uppercase leading-[0.92] tracking-[-0.055em] sm:text-6xl">Tell them what<br />you make.</h1>
+              <p className="text-xs font-black uppercase tracking-[0.22em] text-[#4b2be8]">Musician profile</p>
+              <h1 className="mt-3 text-4xl leading-[0.98] tracking-[-0.045em] sm:text-6xl">Tell them what<br />you make.</h1>
             </div>
             <div className="relative mt-8 flex items-center gap-4 lg:mt-0">
-              <div className="profile-avatar grid size-20 shrink-0 place-items-center overflow-hidden rounded-full bg-[#ff6548] text-2xl font-black text-[#080d2a] sm:size-24">
+              <div className="profile-avatar grid size-20 shrink-0 place-items-center overflow-hidden rounded-full bg-[#4b2be8] text-2xl font-black text-white sm:size-24">
                 {photoPreview || (user.photoUrl && !photoLoadFailed) ? (
                   <img className="size-full object-cover" src={getMediaUrl(photoPreview || user.photoUrl)} alt="Your profile" onError={() => setPhotoLoadFailed(true)} />
                 ) : (
@@ -127,13 +127,13 @@ export default function ProfilePage() {
               <div>
                 <p className="text-lg font-black">{user.name}</p>
                 <p className="mt-1 text-xs font-bold uppercase tracking-[0.14em] text-[#7aa5ff]">{user.role}</p>
-                <label className="profile-photo-picker mt-3 inline-flex cursor-pointer items-center border border-[#7aa5ff]/30 px-3 py-2 text-xs font-bold text-[#7aa5ff] transition hover:border-[#ff6548] hover:text-[#ff6548]">
+                <label className="profile-photo-picker mt-3 inline-flex cursor-pointer items-center border border-[#4b2be8]/30 px-3 py-2 text-xs font-bold text-[#4b2be8] transition hover:border-[#4b2be8] hover:text-[#4b2be8]">
                   Choose photo
                   <input className="sr-only" type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoChange} />
                 </label>
                 {photoFile && (
                   <button
-                    className="ml-2 bg-[#ff6548] px-3 py-2 text-xs font-black text-[#080d2a] transition hover:bg-white disabled:opacity-60"
+                    className="ml-2 bg-[#4b2be8] px-3 py-2 text-xs font-black text-white transition hover:bg-white disabled:opacity-60"
                     disabled={isUploadingPhoto}
                     onClick={handlePhotoUpload}
                     type="button"
@@ -167,7 +167,7 @@ export default function ProfilePage() {
             </div>
 
             <div className="p-6 sm:p-8">
-              <p className="mb-6 text-xs font-black uppercase tracking-[0.18em] text-[#ff6548]">Your sound</p>
+              <p className="mb-6 text-xs font-black uppercase tracking-[0.18em] text-[#4b2be8]">Your sound</p>
               <div className="grid gap-5 sm:grid-cols-2">
               <label className="block space-y-2 text-sm font-medium text-white/75">
                 Role
@@ -193,10 +193,10 @@ export default function ProfilePage() {
               {error && <div className="mt-5"><FormError>{error}</FormError></div>}
               {success && <p className="mt-5 text-sm font-bold text-[#7aa5ff]" role="status">{success}</p>}
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <button className="bg-[#ff6548] px-7 py-3.5 text-sm font-black text-[#080d2a] transition hover:bg-white disabled:opacity-60" disabled={isSaving}>
+                <button className="bg-[#4b2be8] px-7 py-3.5 text-sm font-black text-white transition hover:bg-white disabled:opacity-60" disabled={isSaving}>
                   {isSaving ? "Saving profile…" : "Save profile"}
                 </button>
-                <button className="border border-white/20 px-7 py-3.5 text-sm font-bold text-white/70 transition hover:border-[#7aa5ff] hover:text-[#7aa5ff]" onClick={handleLogout} type="button">
+                <button className="border border-[#d5dced] px-7 py-3.5 text-sm font-bold text-[#55536e] transition hover:border-[#4b2be8] hover:text-[#4b2be8]" onClick={handleLogout} type="button">
                   Log out
                 </button>
               </div>

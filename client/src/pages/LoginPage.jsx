@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { AuthFormShell, FormError, FormField } from "../components/AuthForm.jsx";
+import { useLocation, useNavigate } from "react-router-dom";
+import { AuthFormShell, AuthLink, FormError, FormField } from "../components/AuthForm.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 
-export default function LoginPage() {
+export default function LoginPage({ modal = false }) {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -32,7 +32,7 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthFormShell title="Welcome back." subtitle="Pick up where the music left off.">
+    <AuthFormShell modal={modal} title="Welcome back." subtitle="Pick up where the music left off.">
       <form className="auth-form-stack mt-8 space-y-5" onSubmit={handleSubmit}>
         <FormField label="Email" name="email" type="email" autoComplete="email" />
         <FormField label="Password" name="password" type="password" autoComplete="current-password" />
@@ -42,7 +42,7 @@ export default function LoginPage() {
         </button>
       </form>
       <p className="mt-6 text-center text-sm text-white/50">
-        New to La Vida Music? <Link className="font-semibold text-lime hover:underline" to="/register">Create an account</Link>
+        New to Sound Stage? <AuthLink className="font-semibold text-lime hover:underline" to="/register">Create an account</AuthLink>
       </p>
     </AuthFormShell>
   );

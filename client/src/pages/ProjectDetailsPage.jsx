@@ -84,7 +84,7 @@ export default function ProjectDetailsPage() {
     <main className="project-details-page min-h-screen bg-ink px-5 py-8 text-white sm:px-8">
       <div className="project-details-shell mx-auto max-w-4xl">
         <header className="project-details-nav flex items-center justify-between border-b border-white/10 pb-6">
-          <Link className="font-semibold text-lime" to="/">La Vida Music</Link>
+          <Link className="font-semibold text-lime" to="/">Sound Stage</Link>
           <nav className="flex gap-4 text-sm">
             <Link className="text-white/55 hover:text-white" to="/projects">Projects</Link>
             <Link className="text-white/55 hover:text-white" to="/invites">Invites</Link>
@@ -104,7 +104,7 @@ export default function ProjectDetailsPage() {
                 <p className="project-details-eyebrow">{project.type} project</p>
                 <h1>{project.title}</h1>
                 <p className="project-details-creator">
-                  Started by {project.creator?.name || "La Vida Music musician"}
+                  Started by {project.creator?.name || "Sound Stage musician"}
                   {project.creator?.location ? ` · ${project.creator.location}` : ""}
                 </p>
               </div>

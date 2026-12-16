@@ -24,7 +24,7 @@ export default function ProjectsPage({ mine = false }) {
     <main className="min-h-screen bg-ink px-5 py-8 text-white sm:px-8">
       <div className="mx-auto max-w-6xl">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
-          <Link className="font-semibold text-lime" to="/">La Vida Music</Link>
+          <Link className="font-semibold text-lime" to="/">Sound Stage</Link>
           <nav className="flex items-center gap-4 text-sm">
             <Link className="text-white/55 hover:text-white" to="/my-projects">My projects</Link>
             <Link className="text-white/55 hover:text-white" to="/invites">Invites</Link>

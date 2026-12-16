@@ -6,7 +6,7 @@ export default function ProjectCard({ project }) {
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-xs text-white/45">
-            {project.creator?.name || "La Vida Music musician"}
+            {project.creator?.name || "Sound Stage musician"}
             {project.creator?.location ? ` · ${project.creator.location}` : ""}
           </p>
           <Link className="mt-1 inline-block text-xl font-semibold tracking-tight hover:text-lime" to={`/projects/${project._id}`}>

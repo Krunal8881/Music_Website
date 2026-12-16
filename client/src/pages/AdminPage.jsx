@@ -240,7 +240,7 @@ export default function AdminPage() {
     <main className="min-h-screen bg-ink px-4 py-6 text-white sm:px-7">
       <div className="mx-auto max-w-5xl">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
-          <Link className="font-semibold text-lime" to="/">La Vida Music</Link>
+          <Link className="font-semibold text-lime" to="/">Sound Stage</Link>
           <nav className="flex gap-4 text-sm">
             <Link className="text-white/55 hover:text-white" to="/">Home</Link>
             <Link className="text-white/55 hover:text-white" to="/profile">Profile</Link>

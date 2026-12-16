@@ -1,6 +1,6 @@
-# La Vida Music
+# Sound Stage
 
-La Vida Music is an indie music collaboration platform for sharing demos and finding musicians to work with.
+Sound Stage is an indie music collaboration platform for sharing demos and finding musicians to work with.
 
 ## Features
 
@@ -121,7 +121,7 @@ This is for trusted local development. Do not configure router port forwarding o
 
 Authentication uses an HttpOnly JWT cookie. The API provides `POST /api/auth/register`, `POST /api/auth/login`, protected `POST /api/auth/logout`, and protected `GET /api/auth/me` endpoints.
 
-Demo endpoints are `GET /api/demos` (with optional `genre`, `page`, and `limit` query parameters), `GET /api/demos/:demoId`, protected `POST /api/demos`, `PATCH /api/demos/:demoId`, and `DELETE /api/demos/:demoId`. Upload requests use multipart field `audio`; only real MP3/WAV files up to 20 MB are accepted. Upload and replacement require Cloudinary credentials.
+Demo endpoints are `GET /api/demos` (with optional `genre`, `page`, and `limit` query parameters), protected `GET /api/demos/mine`, `GET /api/demos/:demoId`, protected `POST /api/demos`, `PATCH /api/demos/:demoId`, and `DELETE /api/demos/:demoId`. Upload requests use multipart field `audio`; only real MP3/WAV files up to 20 MB are accepted. New audio files are saved locally under `server/uploads/artists/<artistId>/songs/`.
 
 Comments use paginated `GET /api/demos/:demoId/comments`, protected `POST /api/demos/:demoId/comments`, and author-only `DELETE /api/demos/:demoId/comments/:commentId`.
 
