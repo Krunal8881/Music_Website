@@ -1,7 +1,19 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import AccessibleSelect from "../components/AccessibleSelect.jsx";
 import ProjectCard from "../components/ProjectCard.jsx";
 import usePaginatedList from "../hooks/usePaginatedList.js";
+
+const PROJECT_TYPE_OPTIONS = [
+  { value: "recording", label: "Recording" },
+  { value: "production", label: "Production" },
+];
+
+const PROJECT_STATUS_OPTIONS = [
+  { value: "recruiting", label: "Recruiting" },
+  { value: "in_progress", label: "In progress" },
+  { value: "completed", label: "Completed" },
+];
 
 export default function ProjectsPage({ mine = false }) {
   const [type, setType] = useState("");
@@ -32,7 +44,7 @@ export default function ProjectsPage({ mine = false }) {
             <Link className="rounded-full bg-lime px-4 py-2 font-semibold text-ink" to="/projects/new">Start a project</Link>
           </nav>
         </header>
-        <section className="py-10 sm:py-14">
+        <section className="projects-filter-section py-10 sm:py-14">
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-lime">{mine ? "Your collaborations" : "Make something together"}</p>
           <div className="mt-3 flex flex-wrap items-end justify-between gap-5">
             <div>
@@ -41,17 +53,22 @@ export default function ProjectsPage({ mine = false }) {
             </div>
             {!mine && (
               <div className="flex flex-wrap gap-2">
-                <select className="rounded-full border border-white/10 bg-panel px-4 py-2.5 text-sm text-white/70" value={type} onChange={(event) => { setType(event.target.value); setPage(1); }}>
-                  <option value="">All types</option>
-                  <option value="recording">Recording</option>
-                  <option value="production">Production</option>
-                </select>
-                <select className="rounded-full border border-white/10 bg-panel px-4 py-2.5 text-sm text-white/70" value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }}>
-                  <option value="">All statuses</option>
-                  <option value="recruiting">Recruiting</option>
-                  <option value="in_progress">In progress</option>
-                  <option value="completed">Completed</option>
-                </select>
+                <AccessibleSelect
+                  ariaLabel="Project type"
+                  className="projects-type-filter"
+                  onChange={(value) => { setType(value); setPage(1); }}
+                  options={PROJECT_TYPE_OPTIONS}
+                  placeholder="All types"
+                  value={type}
+                />
+                <AccessibleSelect
+                  ariaLabel="Project status"
+                  className="projects-status-filter"
+                  onChange={(value) => { setStatus(value); setPage(1); }}
+                  options={PROJECT_STATUS_OPTIONS}
+                  placeholder="All statuses"
+                  value={status}
+                />
                 <input className="w-36 rounded-full border border-white/10 bg-panel px-4 py-2.5 text-sm text-white outline-none focus:border-lime/50" aria-label="Filter projects by genre" placeholder="Genre" value={genre} onChange={(event) => { setGenre(event.target.value); setPage(1); }} maxLength={32} />
               </div>
             )}

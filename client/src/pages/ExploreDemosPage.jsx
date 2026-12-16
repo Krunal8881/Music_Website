@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { AuthLink } from "../components/AuthForm.jsx";
 import DemoCard from "../components/DemoCard.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -7,6 +7,7 @@ import usePaginatedList from "../hooks/usePaginatedList.js";
 
 export default function ExploreDemosPage() {
   const { user } = useAuth();
+  const location = useLocation();
   const [genreInput, setGenreInput] = useState("");
   const [genre, setGenre] = useState("");
   const [page, setPage] = useState(1);
@@ -47,7 +48,7 @@ export default function ExploreDemosPage() {
             {user ? (
               <>
                 <Link className="text-white/60 hover:text-white" to="/profile">Profile</Link>
-                <Link className="rounded-full bg-lime px-4 py-2 font-semibold text-ink" to="/upload">Upload a demo</Link>
+                <Link className="rounded-full bg-lime px-4 py-2 font-semibold text-ink" state={{ backgroundLocation: location }} to="/upload">Upload a demo</Link>
               </>
             ) : (
               <AuthLink className="rounded-full bg-lime px-4 py-2 font-semibold text-ink" to="/login">Log in to upload</AuthLink>

@@ -70,7 +70,7 @@ export default function CommentSection({ demoId }) {
   }
 
   return (
-    <section className="mt-12 border-t border-white/10 pt-8">
+    <section className="demo-comments-section mt-12 border-t border-white/10 pt-8">
       <h2 className="text-2xl font-semibold tracking-tight">The conversation</h2>
       {user ? (
         <form className="mt-5" onSubmit={handleSubmit}>

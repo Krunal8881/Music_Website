@@ -51,7 +51,7 @@ export default function DemoDetailsPage() {
           <p className="demo-detail-error" role="alert">{error}</p>
         ) : demo ? (
           <>
-            <Link className="demo-detail-back" to="/demos"><ArrowLeft size={16} /> All demos</Link>
+            <Link className="page-back-link demo-detail-back" to="/demos"><ArrowLeft size={16} aria-hidden="true" /> All demos</Link>
             <section className="demo-detail-hero">
               <div className="demo-detail-glow" aria-hidden="true" />
               <div className="demo-detail-copy">

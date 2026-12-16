@@ -1,8 +1,140 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { ArrowUpRight, Check, ChevronDown, MapPin } from "lucide-react";
 import { USER_ROLES } from "../utils/roles.js";
 import usePaginatedList from "../hooks/usePaginatedList.js";
 import getMediaUrl from "../utils/mediaUrl.js";
+
+const ROLE_OPTIONS = [
+  { value: "", label: "All roles" },
+  ...USER_ROLES.map((role) => ({
+    value: role,
+    label: role[0].toUpperCase() + role.slice(1),
+  })),
+];
+
+function RoleFilter({ value, onChange }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const containerRef = useRef(null);
+  const listRef = useRef(null);
+  const triggerRef = useRef(null);
+  const selectedIndex = Math.max(
+    0,
+    ROLE_OPTIONS.findIndex((option) => option.value === value),
+  );
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    function closeOnOutsideClick(event) {
+      if (!containerRef.current?.contains(event.target)) setIsOpen(false);
+    }
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    return () => document.removeEventListener("pointerdown", closeOnOutsideClick);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    listRef.current
+      ?.querySelector(`[data-option-index="${activeIndex}"]`)
+      ?.scrollIntoView({ block: "nearest" });
+  }, [activeIndex, isOpen]);
+
+  function chooseRole(index) {
+    onChange(ROLE_OPTIONS[index].value);
+    setActiveIndex(index);
+    setIsOpen(false);
+    triggerRef.current?.focus();
+  }
+
+  function handleKeyDown(event) {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const direction = event.key === "ArrowDown" ? 1 : -1;
+      if (!isOpen) {
+        setActiveIndex(selectedIndex);
+        setIsOpen(true);
+      } else {
+        setActiveIndex((current) =>
+          (current + direction + ROLE_OPTIONS.length) % ROLE_OPTIONS.length,
+        );
+      }
+      return;
+    }
+
+    if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      setIsOpen(true);
+      setActiveIndex(event.key === "Home" ? 0 : ROLE_OPTIONS.length - 1);
+      return;
+    }
+
+    if (isOpen && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      chooseRole(activeIndex);
+    } else if (isOpen && event.key === "Escape") {
+      event.preventDefault();
+      setIsOpen(false);
+    } else if (event.key === "Tab") {
+      setIsOpen(false);
+    }
+  }
+
+  return (
+    <div className={`musician-role-select${isOpen ? " is-open" : ""}`} ref={containerRef}>
+      <input name="role" type="hidden" value={value} />
+      <button
+        aria-activedescendant={isOpen ? `musician-role-option-${activeIndex}` : undefined}
+        aria-controls={isOpen ? "musician-role-options" : undefined}
+        aria-expanded={isOpen}
+        aria-haspopup="listbox"
+        className="musician-role-trigger"
+        id="musician-role"
+        onClick={() => {
+          if (isOpen) {
+            setIsOpen(false);
+          } else {
+            setActiveIndex(selectedIndex);
+            setIsOpen(true);
+          }
+        }}
+        onKeyDown={handleKeyDown}
+        ref={triggerRef}
+        type="button"
+      >
+        <span>{ROLE_OPTIONS[selectedIndex].label}</span>
+        <ChevronDown aria-hidden="true" className={isOpen ? "is-open" : ""} size={17} />
+      </button>
+      {isOpen && (
+        <div
+          aria-label="Role options"
+          className="musician-role-listbox"
+          id="musician-role-options"
+          ref={listRef}
+          role="listbox"
+        >
+          {ROLE_OPTIONS.map((option, index) => (
+            <div
+              aria-selected={option.value === value}
+              className="musician-role-option"
+              data-active={index === activeIndex}
+              data-option-index={index}
+              id={`musician-role-option-${index}`}
+              key={option.value || "all"}
+              onClick={() => chooseRole(index)}
+              onMouseDown={(event) => event.preventDefault()}
+              onMouseEnter={() => setActiveIndex(index)}
+              role="option"
+            >
+              <span>{option.label}</span>
+              {option.value === value && <Check aria-hidden="true" size={16} />}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function MusicianCard({ musician }) {
   const [imageFailed, setImageFailed] = useState(false);
@@ -25,20 +157,32 @@ function MusicianCard({ musician }) {
           <h2 className="musician-card-name">{musician.name}</h2>
           <p className="musician-card-meta">
             <span className="musician-card-role">{musician.role}</span>
-            {musician.location && <span className="musician-card-location">{musician.location}</span>}
+            {musician.location && (
+              <span className="musician-card-location">
+                <MapPin aria-hidden="true" size={13} />
+                {musician.location}
+              </span>
+            )}
           </p>
         </div>
       </div>
       {musician.bio && <p className="musician-card-bio">{musician.bio}</p>}
       {musician.skills.length > 0 && (
-        <p className="musician-card-skills">{musician.skills.slice(0, 4).join(" · ")}</p>
+        <div className="musician-card-skills" aria-label="Skills">
+          {musician.skills.slice(0, 4).map((skill) => (
+            <span className="musician-card-skill" key={skill}>{skill}</span>
+          ))}
+        </div>
       )}
       <div className="musician-card-genres">
         {musician.genres.slice(0, 5).map((genre) => (
-          <span key={genre} className="genre-chip rounded-full border border-lime/15 bg-lime/[0.06] px-2.5 py-1 text-[11px] capitalize text-lime">{genre}</span>
+          <span key={genre} className="musician-card-genre">{genre}</span>
         ))}
       </div>
-      <span className="musician-card-cta">View profile</span>
+      <span className="musician-card-cta">
+        <span>View profile</span>
+        <ArrowUpRight aria-hidden="true" size={16} />
+      </span>
     </Link>
   );
 }
@@ -79,7 +223,7 @@ export default function MusicianSearchPage() {
             <Link className="text-white/55 hover:text-white" to="/profile">Your profile</Link>
           </nav>
         </header>
-        <section className="py-10 sm:py-14">
+        <section className="musician-search-heading py-10 sm:py-14">
           <p className="text-xs uppercase tracking-[0.2em] text-lime">Find your people</p>
           <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Musicians, in tune.</h1>
           <p className="mt-3 max-w-xl text-sm leading-6 text-white/50">Search independent musicians by name, role, genre, or where they make music.</p>
@@ -88,10 +232,10 @@ export default function MusicianSearchPage() {
             <label className="sr-only" htmlFor="musician-name">Name</label>
             <input id="musician-name" className="rounded-xl border border-white/10 bg-ink px-4 py-3 text-sm text-white outline-none focus:border-lime/50" name="q" placeholder="Name" value={form.q} onChange={updateForm} maxLength={80} />
             <label className="sr-only" htmlFor="musician-role">Role</label>
-            <select id="musician-role" className="rounded-xl border border-white/10 bg-ink px-4 py-3 text-sm text-white/75 outline-none focus:border-lime/50" name="role" value={form.role} onChange={updateForm}>
-              <option value="">All roles</option>
-              {USER_ROLES.map((role) => <option key={role} value={role}>{role[0].toUpperCase() + role.slice(1)}</option>)}
-            </select>
+            <RoleFilter
+              value={form.role}
+              onChange={(role) => setForm((current) => ({ ...current, role }))}
+            />
             <label className="sr-only" htmlFor="musician-genre">Genre</label>
             <input id="musician-genre" className="rounded-xl border border-white/10 bg-ink px-4 py-3 text-sm text-white outline-none focus:border-lime/50" name="genre" placeholder="Genre" value={form.genre} onChange={updateForm} maxLength={32} />
             <label className="sr-only" htmlFor="musician-location">Location</label>

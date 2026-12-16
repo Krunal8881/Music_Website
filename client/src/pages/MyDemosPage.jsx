@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import DemoCard from "../components/DemoCard.jsx";
 import usePaginatedList from "../hooks/usePaginatedList.js";
 
 export default function MyDemosPage() {
   const [page, setPage] = useState(1);
+  const location = useLocation();
   const {
     items: demos,
     setItems: setDemos,
@@ -36,6 +37,7 @@ export default function MyDemosPage() {
         <Link
           className="rounded-full bg-lime px-4 py-2.5 text-sm font-semibold text-ink transition hover:bg-[#e5ff9a]"
           to="/upload"
+          state={{ backgroundLocation: location }}
         >
           Upload a demo
         </Link>
@@ -58,7 +60,7 @@ export default function MyDemosPage() {
         <div className="mt-7 rounded-2xl border border-dashed border-white/15 px-6 py-16 text-center">
           <p className="text-lg font-medium">You haven’t uploaded a demo yet.</p>
           <p className="mt-2 text-sm text-white/45">Share a song to get feedback and find collaborators.</p>
-          <Link className="mt-5 inline-flex rounded-full bg-lime px-5 py-2.5 text-sm font-semibold text-ink" to="/upload">
+          <Link className="mt-5 inline-flex rounded-full bg-lime px-5 py-2.5 text-sm font-semibold text-ink" state={{ backgroundLocation: location }} to="/upload">
             Upload your first demo
           </Link>
         </div>

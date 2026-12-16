@@ -1,9 +1,24 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, AudioLines } from "lucide-react";
+import { ArrowLeft, AudioLines, Disc3, MapPin, Send } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
+import AccessibleSelect from "../components/AccessibleSelect.jsx";
 import api from "../services/api.js";
 import getMediaUrl from "../utils/mediaUrl.js";
+
+function ProjectSelect({ projects, value, onChange }) {
+  return (
+    <AccessibleSelect
+      ariaLabel="Project"
+      className="musician-invite-project-select"
+      onChange={onChange}
+      options={projects.map((project) => ({ value: project._id, label: project.title }))}
+      placeholder="Select a recruiting project"
+      required
+      value={value}
+    />
+  );
+}
 
 export default function MusicianProfilePage() {
   const { userId } = useParams();
@@ -135,7 +150,7 @@ export default function MusicianProfilePage() {
           <Link className="font-semibold text-lime" to="/">Sound Stage</Link>
           <Link className="text-sm text-white/55 hover:text-white" to="/musicians">All musicians</Link>
         </header>
-        <Link className="musician-profile-back" to="/musicians">
+        <Link className="page-back-link musician-profile-back" to="/musicians">
           <ArrowLeft size={17} aria-hidden="true" />
           Back to musicians
         </Link>
@@ -156,7 +171,15 @@ export default function MusicianProfilePage() {
               <div className="musician-profile-intro">
                 <p className="text-xs uppercase tracking-[0.2em] text-lime">Independent musician</p>
                 <h1 className="mt-2 text-4xl font-semibold tracking-tight">{profile.name}</h1>
-                <p className="mt-2 text-sm capitalize text-white/50">{profile.role}{profile.location ? ` · ${profile.location}` : ""}</p>
+                <p className="musician-profile-meta">
+                  <span className="musician-profile-role">{profile.role}</span>
+                  {profile.location && (
+                    <span className="musician-profile-location">
+                      <MapPin aria-hidden="true" size={14} />
+                      {profile.location}
+                    </span>
+                  )}
+                </p>
               </div>
               {user && !isOwnProfile && (
                 <div className="musician-profile-actions flex flex-wrap gap-2 sm:ml-auto">
@@ -181,46 +204,58 @@ export default function MusicianProfilePage() {
             {actionError && <p className="mb-5 rounded-xl border border-red-400/20 bg-red-400/10 p-3 text-sm text-red-200" role="alert">{actionError}</p>}
             {actionNotice && <p className="mb-5 text-sm text-lime" role="status">{actionNotice}</p>}
             {isInviteOpen && (
-              <section className="mb-8 rounded-2xl border border-white/10 bg-panel p-5 sm:p-6">
-                <h2 className="text-lg font-semibold">Invite {profile.name} to a project</h2>
-                <p className="mt-1 text-sm text-white/50">Choose one of your recruiting projects and add a personal note.</p>
+              <section className="musician-invite-card" aria-labelledby="musician-invite-title">
+                <div className="musician-invite-heading">
+                  <span className="musician-invite-icon" aria-hidden="true"><Send size={19} /></span>
+                  <div>
+                    <p className="musician-invite-eyebrow">Project invitation</p>
+                    <h2 id="musician-invite-title">Invite {profile.name} to a project</h2>
+                    <p className="musician-invite-description">Choose a recruiting project and add a personal note.</p>
+                  </div>
+                </div>
                 {isLoadingProjects ? (
-                  <p className="mt-4 text-sm text-white/45">Loading your projects…</p>
+                  <p className="musician-invite-loading" role="status">Loading your projects…</p>
                 ) : ownRecruitingProjects.length > 0 ? (
-                  <form className="mt-4 space-y-4" onSubmit={sendProjectInvite}>
-                    <label className="block space-y-2 text-sm text-white/70">
-                      Project
-                      <select
-                        className="w-full rounded-xl border border-white/10 bg-ink px-4 py-3 text-white outline-none focus:border-lime/50"
-                        onChange={(event) => setSelectedProjectId(event.target.value)}
-                        required
+                  <form className="musician-invite-form" onSubmit={sendProjectInvite}>
+                    <div className="musician-invite-field">
+                      <span className="musician-invite-label" id="musician-invite-project-label">
+                        <Disc3 size={15} aria-hidden="true" /> Project
+                      </span>
+                      <ProjectSelect
+                        onChange={setSelectedProjectId}
+                        projects={ownRecruitingProjects}
                         value={selectedProjectId}
-                      >
-                        <option value="">Select a recruiting project</option>
-                        {ownRecruitingProjects.map((project) => (
-                          <option key={project._id} value={project._id}>{project.title}</option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="block space-y-2 text-sm text-white/70">
-                      Personal note <span className="text-white/35">(optional)</span>
+                      />
+                    </div>
+                    <label className="musician-invite-field">
+                      <span className="musician-invite-label">
+                        <AudioLines size={15} aria-hidden="true" />
+                        Personal note <span className="musician-invite-optional">Optional</span>
+                      </span>
                       <textarea
-                        className="w-full rounded-xl border border-white/10 bg-ink px-4 py-3 text-white outline-none focus:border-lime/50"
+                        className="musician-invite-control musician-invite-textarea"
+                        aria-describedby="musician-invite-note-meta"
                         maxLength={1000}
                         onChange={(event) => setInviteMessage(event.target.value)}
+                        placeholder="Share why you think they’d be a great fit…"
                         rows={3}
                         value={inviteMessage}
                       />
+                      <span className="musician-invite-note-meta" id="musician-invite-note-meta">
+                        <span>A short, personal message helps start the conversation.</span>
+                        <span>{inviteMessage.length}/1000</span>
+                      </span>
                     </label>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="musician-invite-actions">
                       <button
-                        className="rounded-full bg-lime px-5 py-2.5 text-sm font-bold text-ink disabled:opacity-60"
+                        className="musician-invite-submit"
                         disabled={isSendingInvite}
                       >
+                        <Send size={15} aria-hidden="true" />
                         {isSendingInvite ? "Sending invitation…" : "Send invitation"}
                       </button>
                       <button
-                        className="rounded-full border border-white/15 px-5 py-2.5 text-sm text-white/70"
+                        className="musician-invite-cancel"
                         onClick={() => setIsInviteOpen(false)}
                         type="button"
                       >
@@ -229,34 +264,59 @@ export default function MusicianProfilePage() {
                     </div>
                   </form>
                 ) : (
-                  <div className="mt-4">
-                    <p className="text-sm text-white/50">You don’t have a recruiting project to invite them to yet.</p>
-                    <Link className="mt-3 inline-flex rounded-full bg-lime px-4 py-2 text-sm font-semibold text-ink" to="/projects/new">
+                  <div className="musician-invite-empty">
+                    <p>You don’t have a recruiting project to invite them to yet.</p>
+                    <Link className="musician-invite-create" to="/projects/new">
                       Create a project
                     </Link>
                   </div>
                 )}
               </section>
             )}
-            {profile.bio && <p className="musician-profile-bio max-w-3xl whitespace-pre-wrap text-base leading-7 text-white/70">{profile.bio}</p>}
+            {profile.bio && (
+              <section className="musician-profile-about" aria-labelledby="musician-profile-about-title">
+                <div className="musician-profile-about-heading">
+                  <span className="musician-profile-about-icon"><AudioLines aria-hidden="true" size={18} /></span>
+                  <div>
+                    <p>Artist profile</p>
+                    <h2 id="musician-profile-about-title">About {profile.name}</h2>
+                  </div>
+                </div>
+                <p className="musician-profile-bio max-w-3xl whitespace-pre-wrap text-base leading-7 text-white/70">{profile.bio}</p>
+              </section>
+            )}
             {(profile.skills.length > 0 || profile.genres.length > 0) && (
               <div className="musician-profile-details">
                 {profile.skills.length > 0 && (
                   <section className="musician-profile-section">
-                    <h2 className="musician-profile-section-title">Skills</h2>
+                    <h2 className="musician-profile-section-title">
+                      <span className="musician-profile-section-icon"><AudioLines aria-hidden="true" size={16} /></span>
+                      <span>Skills</span>
+                      <span className="musician-profile-section-count">{profile.skills.length}</span>
+                    </h2>
                     <div className="musician-profile-pills">{profile.skills.map((skill) => <span className="musician-profile-pill" key={skill}>{skill}</span>)}</div>
                   </section>
                 )}
                 {profile.genres.length > 0 && (
                   <section className="musician-profile-section">
-                    <h2 className="musician-profile-section-title">Genres</h2>
+                    <h2 className="musician-profile-section-title">
+                      <span className="musician-profile-section-icon"><Disc3 aria-hidden="true" size={16} /></span>
+                      <span>Genres</span>
+                      <span className="musician-profile-section-count">{profile.genres.length}</span>
+                    </h2>
                     <div className="musician-profile-pills">{profile.genres.map((genre) => <span className="genre-chip musician-profile-pill" key={genre}>{genre}</span>)}</div>
                   </section>
                 )}
               </div>
             )}
             <section className="musician-profile-demos mt-12 border-t border-white/10 pt-8">
-              <h2 className="musician-profile-demos-title text-2xl font-semibold tracking-tight">Demos</h2>
+              <div className="musician-profile-demos-heading">
+                <div>
+                  <p>Listen in</p>
+                  <h2 className="musician-profile-demos-title">Demos</h2>
+                </div>
+                <span className="musician-profile-demo-count">{demos.length} {demos.length === 1 ? "demo" : "demos"}</span>
+              </div>
               {demos.length ? (
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
                   {demos.map((demo) => (

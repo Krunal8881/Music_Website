@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { io } from "socket.io-client";
+import { MessageCircle, Search, Send, ShieldCheck } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
 import api from "../services/api.js";
 
@@ -17,6 +18,15 @@ function sortMessages(messages) {
   return [...unique.values()].sort(
     (first, second) => new Date(first.createdAt) - new Date(second.createdAt),
   );
+}
+
+function getInitials(name) {
+  return (name || "Musician")
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
 }
 
 export default function MessagesPage() {
@@ -40,6 +50,8 @@ export default function MessagesPage() {
   const [notice, setNotice] = useState("");
   const socketRef = useRef(null);
   const selectedIdRef = useRef("");
+  const messagesLogRef = useRef(null);
+  const shouldAutoScrollRef = useRef(true);
 
   useEffect(() => {
     let active = true;
@@ -180,7 +192,15 @@ export default function MessagesPage() {
     };
   }, [selectedId, page]);
 
+  useEffect(() => {
+    const log = messagesLogRef.current;
+    if (page === 1 && log && shouldAutoScrollRef.current) {
+      log.scrollTop = log.scrollHeight;
+    }
+  }, [messages, page]);
+
   function selectConversation(conversationId) {
+    shouldAutoScrollRef.current = true;
     selectedIdRef.current = conversationId;
     setSelectedId(conversationId);
     setMessages([]);
@@ -257,82 +277,126 @@ export default function MessagesPage() {
   const otherParticipant = selectedConversation
     ? getOtherParticipant(selectedConversation, user.id)
     : null;
+  const otherParticipantName = otherParticipant?.name || "Musician";
 
   return (
     <main className="messages-page min-h-screen bg-ink px-4 py-6 text-white sm:px-7">
       <div className="mx-auto max-w-7xl">
-        <header className="flex items-center justify-between border-b border-white/10 pb-5">
+        <header className="messages-topbar flex items-center justify-between border-b border-white/10 pb-5">
           <Link className="font-semibold text-lime" to="/">Sound Stage</Link>
           <nav className="flex gap-4 text-sm">
             <Link className="text-white/55 hover:text-white" to="/projects">Projects</Link>
             <Link className="text-white/55 hover:text-white" to="/profile">Profile</Link>
           </nav>
         </header>
-        <section className="py-7">
-          <p className="text-xs uppercase tracking-[0.2em] text-lime">One-to-one</p>
-          <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
-            <h1 className="text-3xl font-semibold tracking-tight">Messages</h1>
-            <p className={`text-xs ${socketConnected ? "text-lime" : "text-white/40"}`} role="status" aria-live="polite">
-              {socketConnected ? "Secure connection active" : "Connecting securely…"}
-            </p>
+        <section className="messages-intro">
+          <div>
+            <p className="messages-eyebrow">One-to-one</p>
+            <h1>Messages</h1>
           </div>
+          <p className={`messages-connection${socketConnected ? " is-connected" : ""}`} role="status" aria-live="polite">
+            <ShieldCheck aria-hidden="true" size={16} />
+            <span>{socketConnected ? "Secure connection active" : "Connecting securely…"}</span>
+          </p>
         </section>
 
-        {error && <p className="mb-4 rounded-lg border border-red-400/20 bg-red-400/10 px-3 py-2 text-sm text-red-200" role="alert">{error}</p>}
-        {notice && <p className="mb-4 text-sm text-lime" role="status">{notice}</p>}
+        {error && <p className="messages-alert" role="alert">{error}</p>}
+        {notice && <p className="messages-notice" role="status">{notice}</p>}
 
-        <div className="grid min-h-[65vh] overflow-hidden rounded-2xl border border-white/10 bg-panel lg:grid-cols-[320px_1fr]">
-          <aside className="messages-sidebar border-b border-white/10 p-4 lg:border-b-0 lg:border-r">
-            <form className="flex gap-2" onSubmit={searchMusicians}>
+        <div className="messages-layout">
+          <aside className="messages-sidebar">
+            <form className="messages-search" onSubmit={searchMusicians}>
               <label className="sr-only" htmlFor="message-search">Find a musician</label>
-              <input id="message-search" className="min-w-0 flex-1 rounded-full border border-white/10 bg-ink px-3 py-2 text-sm text-white outline-none focus:border-lime/50" value={searchText} onChange={(event) => setSearchText(event.target.value)} placeholder="Start a conversation" maxLength={80} />
-              <button className="rounded-full border border-white/15 px-3 text-xs text-white/70 disabled:opacity-50" disabled={isSearching}>{isSearching ? "…" : "Find"}</button>
+              <span className="messages-search-icon" aria-hidden="true"><Search size={17} /></span>
+              <input
+                id="message-search"
+                value={searchText}
+                onChange={(event) => setSearchText(event.target.value)}
+                placeholder="Start a conversation"
+                maxLength={80}
+              />
+              <button disabled={isSearching} type="submit">{isSearching ? "…" : "Find"}</button>
             </form>
             {searchResults.length > 0 && (
-              <div className="mt-3 space-y-1 rounded-xl border border-white/10 bg-ink p-2">
+              <div className="messages-search-results">
                 {searchResults.map((candidate) => (
-                  <button className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left hover:bg-white/[0.05]" key={candidate.id} onClick={() => startConversation(candidate.id)}>
-                    <span>
-                      <span className="block text-sm">{candidate.name}</span>
-                      <span className="mt-0.5 block text-xs capitalize text-white/40">{candidate.role}</span>
+                  <button
+                    className="messages-search-result"
+                    key={candidate.id}
+                    onClick={() => startConversation(candidate.id)}
+                    type="button"
+                  >
+                    <span className="messages-avatar">{getInitials(candidate.name)}</span>
+                    <span className="messages-result-copy">
+                      <span>{candidate.name}</span>
+                      <span>{candidate.role}</span>
                     </span>
-                    <span className="text-xs text-lime">Message</span>
+                    <MessageCircle aria-hidden="true" size={16} />
                   </button>
                 ))}
               </div>
             )}
-            <h2 className="mb-3 mt-6 text-xs uppercase tracking-[0.16em] text-white/40">Your conversations</h2>
+            <div className="messages-list-heading">
+              <h2>Your conversations</h2>
+              <span>{conversations.length}</span>
+            </div>
             {isLoadingConversations ? (
-              <p className="py-5 text-sm text-white/40">Loading…</p>
+              <p className="messages-sidebar-state">Loading conversations…</p>
             ) : conversations.length ? (
-              <div className="space-y-1">
+              <div className="messages-conversation-list">
                 {conversations.map((conversation) => {
                   const person = getOtherParticipant(conversation, user.id);
+                  const personName = person?.name || "Musician";
                   return (
-                    <button className={`w-full rounded-xl px-3 py-3 text-left transition ${selectedId === conversation._id ? "bg-lime/10" : "hover:bg-white/[0.04]"}`} key={conversation._id} onClick={() => selectConversation(conversation._id)}>
-                      <span className="block truncate text-sm font-medium">{person?.name || "Musician"}</span>
-                      <span className="mt-1 block text-xs capitalize text-white/40">{person?.role || "Collaborator"}</span>
+                    <button
+                      aria-current={selectedId === conversation._id ? "true" : undefined}
+                      className={`messages-conversation${selectedId === conversation._id ? " is-selected" : ""}`}
+                      key={conversation._id}
+                      onClick={() => selectConversation(conversation._id)}
+                      type="button"
+                    >
+                      <span className="messages-avatar">{getInitials(personName)}</span>
+                      <span className="messages-conversation-copy">
+                        <span>{personName}</span>
+                        <span>{person?.role || "Collaborator"}</span>
+                      </span>
+                      {selectedId === conversation._id && <span className="messages-selected-indicator" aria-hidden="true" />}
                     </button>
                   );
                 })}
               </div>
             ) : (
-              <p className="py-4 text-sm leading-6 text-white/40">No conversations yet. Search for a musician to say hello.</p>
+              <p className="messages-sidebar-state">No conversations yet. Search for a musician to say hello.</p>
             )}
           </aside>
 
-          <section className="flex min-h-[55vh] flex-col">
+          <section className="messages-chat-panel">
             {selectedConversation ? (
               <>
-                <header className="border-b border-white/10 px-5 py-4">
-                  <Link className="font-medium hover:text-lime" to={otherParticipant ? `/musicians/${getId(otherParticipant)}` : "/musicians"}>
-                    {otherParticipant?.name || "Musician"}
-                  </Link>
-                  <p className="mt-1 text-xs capitalize text-white/40">{otherParticipant?.role || "Private conversation"}</p>
+                <header className="messages-chat-header">
+                  <span className="messages-avatar is-large">{getInitials(otherParticipantName)}</span>
+                  <div className="messages-chat-person">
+                    <Link to={otherParticipant ? `/musicians/${getId(otherParticipant)}` : "/musicians"}>
+                      {otherParticipantName}
+                    </Link>
+                    <p>{otherParticipant?.role || "Private conversation"}</p>
+                  </div>
+                  <span className="messages-chat-private"><ShieldCheck aria-hidden="true" size={15} /> Private chat</span>
                 </header>
-                <div className="flex-1 space-y-3 overflow-y-auto p-4 sm:p-6" role="log" aria-label="Conversation messages" aria-live="polite">
+                <div
+                  className="messages-log"
+                  onScroll={(event) => {
+                    const log = event.currentTarget;
+                    shouldAutoScrollRef.current =
+                      log.scrollHeight - log.clientHeight - log.scrollTop < 72;
+                  }}
+                  ref={messagesLogRef}
+                  role="log"
+                  aria-label="Conversation messages"
+                  aria-live="polite"
+                >
                   {page < totalPages && (
-                    <button className="mx-auto block text-xs text-lime hover:underline disabled:opacity-50" disabled={isLoadingMessages} onClick={() => setPage((current) => current + 1)}>
+                    <button className="messages-load-older" disabled={isLoadingMessages} onClick={() => setPage((current) => current + 1)}>
                       {isLoadingMessages ? "Loading…" : "Load older messages"}
                     </button>
                   )}
@@ -340,29 +404,54 @@ export default function MessagesPage() {
                     const senderId = getId(message.sender);
                     const isOwnMessage = senderId === user.id;
                     return (
-                      <div className={`flex ${isOwnMessage ? "justify-end" : "justify-start"}`} key={message._id}>
-                        <article className={`max-w-[85%] rounded-2xl px-4 py-3 ${isOwnMessage ? "bg-lime text-ink" : "bg-ink text-white"}`}>
-                          {!isOwnMessage && <p className="mb-1 text-xs font-semibold text-lime">{message.sender?.name || otherParticipant?.name}</p>}
-                          <p className="whitespace-pre-wrap break-words text-sm leading-6">{message.body}</p>
-                          <time className={`mt-1 block text-right text-[10px] ${isOwnMessage ? "text-ink/55" : "text-white/35"}`} dateTime={message.createdAt}>
+                      <div className={`messages-row${isOwnMessage ? " is-own" : ""}`} key={message._id}>
+                        <article className={`message-bubble${isOwnMessage ? " is-own" : ""}`}>
+                          {!isOwnMessage && <p className="message-sender">{message.sender?.name || otherParticipantName}</p>}
+                          <p className="message-body">{message.body}</p>
+                          <time dateTime={message.createdAt}>
                             {new Date(message.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                           </time>
                         </article>
                       </div>
                     );
                   })}
-                  {isLoadingMessages && messages.length === 0 && <p className="py-10 text-center text-sm text-white/40">Loading messages…</p>}
-                  {!isLoadingMessages && messages.length === 0 && <p className="py-10 text-center text-sm text-white/40">No messages yet. Start the conversation.</p>}
+                  {isLoadingMessages && messages.length === 0 && <p className="messages-log-state">Loading messages…</p>}
+                  {!isLoadingMessages && messages.length === 0 && <p className="messages-log-state">No messages yet. Start the conversation.</p>}
                 </div>
-                <form className="flex items-end gap-3 border-t border-white/10 p-4" onSubmit={sendMessage}>
+                <form className="messages-composer" onSubmit={sendMessage}>
                   <label className="sr-only" htmlFor="message-body">Your message</label>
-                  <textarea id="message-body" className="max-h-36 min-h-11 flex-1 resize-y rounded-xl border border-white/10 bg-ink px-4 py-3 text-sm text-white outline-none focus:border-lime/50" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={5000} rows={1} placeholder="Write a message…" required />
-                  <button className="rounded-full bg-lime px-5 py-3 text-sm font-bold text-ink disabled:opacity-50" disabled={!socketConnected || !draft.trim()}>Send</button>
+                  <textarea
+                    id="message-body"
+                    value={draft}
+                    onChange={(event) => setDraft(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (
+                        event.key !== "Enter" ||
+                        event.shiftKey ||
+                        event.nativeEvent.isComposing
+                      ) {
+                        return;
+                      }
+                      event.preventDefault();
+                      if (!draft.trim() || !socketConnected || !selectedId) return;
+                      event.currentTarget.form?.requestSubmit();
+                    }}
+                    maxLength={5000}
+                    rows={1}
+                    placeholder="Write a message…"
+                    required
+                  />
+                  <button disabled={!socketConnected || !draft.trim()}>
+                    <span>Send</span>
+                    <Send aria-hidden="true" size={16} />
+                  </button>
                 </form>
               </>
             ) : (
-              <div className="grid flex-1 place-items-center px-6 text-center">
-                <p className="max-w-sm text-sm leading-6 text-white/45">Choose a conversation or find a musician to start a private chat.</p>
+              <div className="messages-empty-state">
+                <span><MessageCircle aria-hidden="true" size={25} /></span>
+                <h2>Your next collaboration starts here</h2>
+                <p>Choose a conversation or find a musician to start a private chat.</p>
               </div>
             )}
           </section>
