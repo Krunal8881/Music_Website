@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, AudioLines } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
 import api from "../services/api.js";
 import getMediaUrl from "../utils/mediaUrl.js";
@@ -260,11 +260,37 @@ export default function MusicianProfilePage() {
               {demos.length ? (
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
                   {demos.map((demo) => (
-                    <article className="rounded-2xl border border-white/10 bg-panel p-5" key={demo._id}>
-                      <Link className="text-lg font-semibold hover:text-lime" to={`/demos/${demo._id}`}>{demo.title}</Link>
-                      {demo.description && <p className="mt-2 text-sm text-white/55">{demo.description}</p>}
-                      <audio className="mt-4 w-full" controls preload="none" src={getMediaUrl(demo.audioUrl)}>Audio playback is not supported.</audio>
-                      <div className="mt-3 flex flex-wrap gap-2">{demo.genres.map((genre) => <span className="text-xs capitalize text-lime/75" key={genre}>{genre}</span>)}</div>
+                    <article className="musician-profile-demo-card" key={demo._id}>
+                      <div className="musician-profile-demo-heading">
+                        <span className="musician-profile-demo-icon" aria-hidden="true">
+                          <AudioLines size={20} strokeWidth={1.8} />
+                        </span>
+                        <div>
+                          <span className="musician-profile-demo-kicker">Shared demo</span>
+                          <Link className="musician-profile-demo-title" to={`/demos/${demo._id}`}>{demo.title}</Link>
+                        </div>
+                      </div>
+                      {demo.description && <p className="musician-profile-demo-description">{demo.description}</p>}
+                      <div className="musician-profile-demo-player">
+                        <div className="musician-profile-demo-player-label">
+                          <AudioLines size={14} aria-hidden="true" />
+                          <span>Audio preview</span>
+                        </div>
+                        <audio
+                          className="musician-profile-demo-audio"
+                          aria-label={`Play ${demo.title}`}
+                          controls
+                          preload="none"
+                          src={getMediaUrl(demo.audioUrl)}
+                        >
+                          Audio playback is not supported.
+                        </audio>
+                      </div>
+                      <div className="musician-profile-demo-tags" aria-label="Genres">
+                        {demo.genres.map((genre) => (
+                          <span className="musician-profile-demo-genre" key={genre}>{genre}</span>
+                        ))}
+                      </div>
                     </article>
                   ))}
                 </div>
