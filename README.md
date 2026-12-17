@@ -145,14 +145,17 @@ Admin endpoints under `/api/admin` require an authenticated administrator: `GET 
 
 Admin
 ID: admin@test.com
+
 Password: Admin@123
 
 Users
 ID: krunalpandya881@gmail.com
 Password: 87654321
 ID: alex@example.com
+
 Password: 12345678
 ID: krunalpandya@gmail.com
+
 Password: 123456789
 
 ## Run Seeder Command:
