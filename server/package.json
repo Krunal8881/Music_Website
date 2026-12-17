@@ -11,7 +11,8 @@
     "start": "node src/server.js",
     "seed": "node src/seed.js",
     "uploads:migrate": "node src/scripts/migrateArtistUploads.js",
-    "admin:promote": "node src/promoteAdmin.js"
+    "admin:promote": "node src/promoteAdmin.js",
+    "admin:create": "node src/createAdmin.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

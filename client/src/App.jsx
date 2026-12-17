@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   Link,
+  Navigate,
   NavLink,
   Outlet,
   Route,
@@ -11,10 +12,14 @@ import {
 import {
   ArrowUpRight,
   AudioLines,
+  ChevronDown,
+  FolderPlus,
   Headphones,
+  LayoutDashboard,
   LogOut,
   Menu,
   Mic2,
+  Plus,
   UsersRound,
   X,
 } from "lucide-react";
@@ -38,6 +43,7 @@ import ProjectDetailsPage from "./pages/ProjectDetailsPage.jsx";
 import ProjectsPage from "./pages/ProjectsPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
 import UploadDemoPage from "./pages/UploadDemoPage.jsx";
+import UserDashboard from "./pages/UserDashboard.jsx";
 
 const LANDING_REVEAL_SELECTOR = "[data-scroll-reveal]";
 const WORKSPACE_REVEAL_SELECTOR = [
@@ -140,7 +146,8 @@ function useReplayableScrollReveals(containerRef, selector, routeKey = "") {
 }
 
 const workspaceLinks = [
-  { label: "Overview", to: "/", icon: Headphones, end: true },
+  { label: "Overview", to: "/overview", icon: Headphones },
+  { label: "Dashboard", to: "/dashboard", icon: LayoutDashboard },
   { label: "Explore demos", to: "/demos", icon: AudioLines },
   { label: "My demos", to: "/my-demos", icon: AudioLines },
   { label: "Find musicians", to: "/musicians", icon: UsersRound },
@@ -202,12 +209,142 @@ function WorkspaceNav({ user, mobile = false, onNavigate }) {
   );
 }
 
+function CreateMenu({ location, mobile = false, onNavigate }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const menuId = useId();
+  const wrapperRef = useRef(null);
+  const triggerRef = useRef(null);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    function handlePointerDown(event) {
+      if (!wrapperRef.current?.contains(event.target)) setIsOpen(false);
+    }
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+        triggerRef.current?.focus();
+      }
+    }
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen]);
+
+  function openMenuAndFocusFirstItem() {
+    setIsOpen(true);
+    window.requestAnimationFrame(() => {
+      menuRef.current?.querySelector("a")?.focus();
+    });
+  }
+
+  function closeMenu() {
+    setIsOpen(false);
+    onNavigate?.();
+  }
+
+  function handleMenuKeyDown(event) {
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+    const items = Array.from(menuRef.current?.querySelectorAll('[role="menuitem"]') || []);
+    if (!items.length) return;
+
+    event.preventDefault();
+    const currentIndex = items.indexOf(document.activeElement);
+    const nextIndex =
+      event.key === "Home"
+        ? 0
+        : event.key === "End"
+          ? items.length - 1
+          : (currentIndex + (event.key === "ArrowDown" ? 1 : -1) + items.length) %
+            items.length;
+    items[nextIndex].focus();
+  }
+
+  return (
+    <div
+      className={`workspace-create-menu${mobile ? " is-mobile" : ""}`}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setIsOpen(false);
+      }}
+      ref={wrapperRef}
+    >
+      <button
+        aria-controls={menuId}
+        aria-expanded={isOpen}
+        aria-haspopup="menu"
+        className="workspace-create-menu-trigger"
+        onClick={() => setIsOpen((open) => !open)}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown" && !isOpen) {
+            event.preventDefault();
+            openMenuAndFocusFirstItem();
+          }
+        }}
+        ref={triggerRef}
+        type="button"
+      >
+        <Plus aria-hidden="true" size={16} />
+        <span>Create new</span>
+        <ChevronDown
+          aria-hidden="true"
+          className={isOpen ? "is-open" : ""}
+          size={15}
+        />
+      </button>
+      {isOpen && (
+        <div
+          className="workspace-create-menu-items"
+          id={menuId}
+          onKeyDown={handleMenuKeyDown}
+          ref={menuRef}
+          role="menu"
+        >
+          <p className="workspace-create-menu-label">CREATE SOMETHING</p>
+          <Link
+            onClick={closeMenu}
+            role="menuitem"
+            state={{ backgroundLocation: location }}
+            to="/upload"
+          >
+            <AudioLines aria-hidden="true" size={17} />
+            <span>
+              <strong>Share a demo</strong>
+              <small>Upload a track or work in progress</small>
+            </span>
+            <ArrowUpRight aria-hidden="true" size={15} />
+          </Link>
+          <Link
+            onClick={closeMenu}
+            role="menuitem"
+            to="/projects/new"
+          >
+            <FolderPlus aria-hidden="true" size={17} />
+            <span>
+              <strong>Start a project</strong>
+              <small>Bring musicians together</small>
+            </span>
+            <ArrowUpRight aria-hidden="true" size={15} />
+          </Link>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function WorkspaceShell({ children }) {
   const { user, logout } = useAuth();
   const [logoutError, setLogoutError] = useState("");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const isAdminRoute = location.pathname === "/admin";
   const workspacePageRef = useRef(null);
   useReplayableScrollReveals(
     workspacePageRef,
@@ -228,10 +365,12 @@ function WorkspaceShell({ children }) {
   }
 
   return (
-    <div className="workspace min-h-screen bg-[#080d2a]">
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0d1435]/95 backdrop-blur">
+    <div className={`workspace min-h-screen bg-[#080d2a] ${
+      location.pathname === "/dashboard" ? "workspace-dashboard-mode" : ""
+    } ${isAdminRoute ? "workspace-admin-mode" : ""}`}>
+      <header className="workspace-shell-header sticky top-0 z-30 border-b border-white/10 bg-[#0d1435]/95 backdrop-blur">
         <div className="mx-auto flex min-h-[64px] max-w-[1800px] items-center justify-between gap-3 px-4 sm:min-h-[76px] sm:gap-4 sm:px-7 lg:px-10">
-          <Link to="/" className="shrink-0" aria-label="Sound Stage overview">
+          <Link to="/" className="shrink-0" aria-label="Sound Stage home">
             <BrandLogo />
           </Link>
           <div className="hidden min-w-0 flex-1 justify-center 2xl:flex">
@@ -239,14 +378,9 @@ function WorkspaceShell({ children }) {
           </div>
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             {user ? (
-              <Link
-                to="/upload"
-                state={{ backgroundLocation: location }}
-                className="hidden items-center gap-2 bg-[#ff6548] px-4 py-2.5 text-xs font-black text-[#080d2a] transition hover:bg-white sm:inline-flex"
-              >
-                <span>Share a demo</span>
-                <ArrowUpRight size={15} />
-              </Link>
+              <div className="hidden 2xl:block">
+                <CreateMenu location={location} />
+              </div>
             ) : (
               <AuthLink
                 to="/register"
@@ -308,14 +442,21 @@ function WorkspaceShell({ children }) {
             user={user}
           />
           {user && (
-            <button
-              className="mt-2 inline-flex w-full items-center gap-2 px-3 py-3 text-left text-sm font-semibold text-white/60 transition hover:bg-white/5 hover:text-[#ff6548] sm:hidden"
-              onClick={handleLogout}
-              type="button"
-            >
-              <LogOut size={16} strokeWidth={1.8} />
-              <span>Log out</span>
-            </button>
+            <>
+              <CreateMenu
+                location={location}
+                mobile
+                onNavigate={() => setMobileNavOpen(false)}
+              />
+              <button
+                className="mt-2 inline-flex w-full items-center gap-2 px-3 py-3 text-left text-sm font-semibold text-white/60 transition hover:bg-white/5 hover:text-[#ff6548] sm:hidden"
+                onClick={handleLogout}
+                type="button"
+              >
+                <LogOut size={16} strokeWidth={1.8} />
+                <span>Log out</span>
+              </button>
+            </>
           )}
         </div>
       </header>
@@ -339,9 +480,38 @@ function WorkspaceOverview() {
   const { user } = useAuth();
   const location = useLocation();
   const actions = [
-    { title: "Explore demos", detail: "Listen to unfinished ideas from independent musicians. Find a sound that inspires you, share thoughtful feedback, or discover a track that could spark your next collaboration.", to: "/demos", icon: AudioLines, tone: "bg-[#edf3de]" },
-    { title: "Find a collaborator", detail: "Search by instrument, role, genre, location, or skill. Explore musician profiles and demos to find someone whose sound and creative goals fit your idea.", to: "/musicians", icon: UsersRound, tone: "bg-[#e9eef8]" },
-    { title: "Start a project", detail: "Turn a loose idea into a clear brief. Describe the sound you are aiming for, add the roles you need, and invite musicians to build it with you.", to: "/projects/new", icon: Headphones, tone: "bg-[#f5eadc]" },
+    {
+      title: "Explore demos",
+      detail:
+        "Listen to unfinished ideas from independent musicians. Find a sound that inspires you, share thoughtful feedback, or discover a track that could spark your next collaboration.",
+      to: "/demos",
+      icon: AudioLines,
+      tone: "bg-[#edf3de]",
+    },
+    {
+      title: "Find a collaborator",
+      detail:
+        "Search by instrument, role, genre, location, or skill. Explore musician profiles and demos to find someone whose sound and creative goals fit your idea.",
+      to: "/musicians",
+      icon: UsersRound,
+      tone: "bg-[#e9eef8]",
+    },
+    {
+      title: "Start a project",
+      detail:
+        "Turn a loose idea into a clear brief. Describe the sound you are aiming for, add the roles you need, and invite musicians to build it with you.",
+      to: "/projects/new",
+      icon: Headphones,
+      tone: "bg-[#f5eadc]",
+    },
+    {
+      title: "Messages",
+      detail:
+        "Keep ideas moving in one-to-one conversations. Share context, talk through feedback, and agree on a clear next step with your collaborators.",
+      to: "/messages",
+      icon: UsersRound,
+      tone: "bg-[#f1e8f4]",
+    },
   ];
 
   return (
@@ -349,49 +519,94 @@ function WorkspaceOverview() {
       <div className="workspace-overview-hero relative overflow-hidden rounded-[1.75rem] bg-[#202a20] px-6 py-8 text-white sm:px-9 sm:py-10">
         <div className="workspace-orbit absolute -right-10 -top-20 size-72 rounded-full border-[48px] border-white/[0.04]" />
         <div className="relative max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#d9f99d]">Your creative workspace</p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Welcome back, {user?.name?.split(" ")[0] || "musician"}.</h2>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-white/65">Move from a first spark to a shared track in one place. Post a rough demo, explore projects that need your skills, find musicians by genre and location, or message someone to shape an idea together. Your uploads, invitations, and conversations stay easy to find as the work develops.</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#d9f99d]">
+            Your creative workspace
+          </p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
+            Welcome back, {user?.name?.split(" ")[0] || "musician"}.
+          </h2>
+          <p className="mt-3 max-w-xl text-sm leading-6 text-white/65">
+            Move from a first spark to a shared track in one place. Post a rough
+            demo, explore projects that need your skills, find musicians by
+            genre and location, or message someone to shape an idea together.
+            Your uploads, invitations, and conversations stay easy to find as
+            the work develops.
+          </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link to="/upload" state={{ backgroundLocation: location }} className="inline-flex items-center gap-2 rounded-xl bg-[#d9f99d] px-4 py-2.5 text-sm font-semibold text-[#20231c] transition hover:bg-[#c6ed75]">Upload a demo <ArrowUpRight size={16} /></Link>
-            <Link to="/projects" className="inline-flex items-center rounded-xl border border-white/20 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/10">Browse projects</Link>
+            <Link
+              to="/upload"
+              state={{ backgroundLocation: location }}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#d9f99d] px-4 py-2.5 text-sm font-semibold text-[#20231c] transition hover:bg-[#c6ed75]"
+            >
+              Upload a demo <ArrowUpRight size={16} />
+            </Link>
+            <Link
+              to="/projects"
+              className="inline-flex items-center rounded-xl border border-white/20 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/10"
+            >
+              Browse projects
+            </Link>
           </div>
         </div>
       </div>
 
       <div className="mb-4 mt-9 flex items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#718c08]">Make a move</p>
-          <h2 className="mt-1 text-xl font-semibold tracking-tight text-[#20231c]">Your next step</h2>
-          <p className="mt-1 text-sm leading-6 text-[#72766b]">Choose the action that best fits where your music is today.</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#718c08]">
+            Make a move
+          </p>
+          <h2 className="mt-1 text-xl font-semibold tracking-tight text-[#20231c]">
+            Your next step
+          </h2>
+          <p className="mt-1 text-sm leading-6 text-[#72766b]">
+            Choose the action that best fits where your music is today.
+          </p>
         </div>
-        <Link className="text-sm font-medium text-[#5b7600] hover:underline" to="/profile">Complete your profile</Link>
+        <Link
+          className="text-sm font-medium text-[#5b7600] hover:underline"
+          to="/profile"
+        >
+          Complete your profile
+        </Link>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {actions.map(({ title, detail, to, icon: Icon, tone }) => (
-          <Link className="workspace-action-card group rounded-2xl border border-[#e5e8df] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#c5d89a] hover:shadow-lg" key={to} state={to === "/upload" ? { backgroundLocation: location } : undefined} to={to}>
-            <span className={`workspace-action-icon grid size-11 place-items-center rounded-xl ${tone} text-[#4e650d]`}><Icon size={20} /></span>
+          <Link
+            className="workspace-action-card group rounded-2xl border border-[#e5e8df] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#c5d89a] hover:shadow-lg"
+            key={to}
+            to={to}
+          >
+            <span
+              className={`workspace-action-icon grid size-11 place-items-center rounded-xl ${tone} text-[#4e650d]`}
+            >
+              <Icon size={20} />
+            </span>
             <h3 className="mt-5 flex items-center justify-between font-semibold text-[#20231c]">
-              {title}<ArrowUpRight className="text-[#8b9082] transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#5b7600]" size={17} />
+              {title}
+              <ArrowUpRight
+                className="text-[#8b9082] transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#5b7600]"
+                size={17}
+              />
             </h3>
             <p className="mt-2 text-sm leading-6 text-[#72766b]">{detail}</p>
           </Link>
         ))}
-        <Link className="workspace-action-card group rounded-2xl border border-[#e5e8df] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#c5d89a] hover:shadow-lg" to="/messages">
-          <span className="workspace-action-icon grid size-11 place-items-center rounded-xl bg-[#f1e8f4] text-[#73507e]"><UsersRound size={20} /></span>
-          <h3 className="mt-5 flex items-center justify-between font-semibold text-[#20231c]">Messages<ArrowUpRight className="text-[#8b9082] transition group-hover:text-[#5b7600]" size={17} /></h3>
-          <p className="mt-2 text-sm leading-6 text-[#72766b]">Keep ideas moving in one-to-one conversations. Share context, talk through feedback, and agree on a clear next step with your collaborators.</p>
-        </Link>
       </div>
 
       <section className="workspace-guide" aria-labelledby="workspace-guide-title">
         <div className="workspace-guide-heading">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#718c08]">A good first session</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#718c08]">
+              A good first session
+            </p>
             <h2 id="workspace-guide-title">Get your idea moving.</h2>
           </div>
-          <p>You don’t need a polished track to invite the right people in. Start with a rough recording and a little context, then build toward a finished collaboration at your own pace.</p>
+          <p>
+            You don’t need a polished track to invite the right people in. Start
+            with a rough recording and a little context, then build toward a
+            finished collaboration at your own pace.
+          </p>
         </div>
         <div className="workspace-guide-grid">
           {[
@@ -417,12 +632,22 @@ function WorkspaceOverview() {
               label: "Find musicians",
             },
           ].map(({ title, text, icon: Icon, to, label }, index) => (
-            <Link className="workspace-guide-card" key={title} state={to === "/upload" ? { backgroundLocation: location } : undefined} to={to}>
+            <Link
+              className="workspace-guide-card"
+              key={title}
+              state={to === "/upload" ? { backgroundLocation: location } : undefined}
+              to={to}
+            >
               <span className="workspace-guide-step">0{index + 1}</span>
-              <span className="workspace-guide-icon"><Icon size={19} /></span>
+              <span className="workspace-guide-icon">
+                <Icon size={19} />
+              </span>
               <h3>{title}</h3>
               <p>{text}</p>
-              <span className="workspace-guide-link">{label}<ArrowUpRight size={15} /></span>
+              <span className="workspace-guide-link">
+                {label}
+                <ArrowUpRight size={15} />
+              </span>
             </Link>
           ))}
         </div>
@@ -431,12 +656,18 @@ function WorkspaceOverview() {
   );
 }
 
-function HomePage() {
-  const { user } = useAuth();
+function HomePage({ redirectAuthenticated = true }) {
+  const { user, isLoading } = useAuth();
 
-  if (user) {
-    return <WorkspaceShell><WorkspaceOverview /></WorkspaceShell>;
+  if (isLoading) {
+    return (
+      <main className="grid min-h-screen place-items-center bg-ink text-sm text-white/60">
+        Checking your session…
+      </main>
+    );
   }
+
+  if (user && redirectAuthenticated) return <Navigate to="/dashboard" replace />;
 
   return <LandingPage />;
 }
@@ -701,10 +932,12 @@ export default function App() {
         </div>
       )}
       <Routes location={backgroundLocation || location}>
-        <Route path="/" element={<HomePage />} />
+        <Route path="/" element={<HomePage redirectAuthenticated={!isAuthRoute} />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route element={<WorkspaceShell />}>
+          <Route path="/overview" element={<ProtectedRoute><WorkspaceOverview /></ProtectedRoute>} />
+          <Route path="/dashboard" element={<ProtectedRoute><UserDashboard /></ProtectedRoute>} />
           <Route path="/demos" element={<ExploreDemosPage />} />
           <Route path="/my-demos" element={<ProtectedRoute><MyDemosPage /></ProtectedRoute>} />
           <Route path="/demos/:demoId" element={<DemoDetailsPage />} />

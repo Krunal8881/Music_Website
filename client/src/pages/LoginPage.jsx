@@ -17,11 +17,14 @@ export default function LoginPage({ modal = false }) {
 
     const formData = new FormData(event.currentTarget);
     try {
-      await login({
+      const user = await login({
         email: formData.get("email"),
         password: formData.get("password"),
       });
-      navigate(location.state?.from?.pathname || "/profile", { replace: true });
+      navigate(
+        user.isAdmin ? "/admin" : location.state?.from?.pathname || "/profile",
+        { replace: true },
+      );
     } catch (requestError) {
       setError(
         requestError.response?.data?.message || "Unable to log in. Please try again.",
